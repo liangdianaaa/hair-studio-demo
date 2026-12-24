@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>美发工作室次卡会员系统 · 双端全屏完整交互版</title>
+<style>
+  :root {
+    --cream: #FAF8F4;
+    --cream-stage: #EFECE5;
+    --paper: #FFFFFF;
+    --ink: #141416;
+    --ink-soft: #26272B;
+    --muted: #4E525A;
+    --subtle: #646973;
+    --cobalt: #1E4ED8;
+    --cobalt-bright: #457BFF;
+    --cobalt-tint: #EEF3FF;
+    --cobalt-border: rgba(30, 78, 216, 0.26);
+    --risk: #C23B2B;
+    --risk-tint: #FDF2F1;
+    --warn: #A16207;
+    --warn-tint: #FEF6E8;
+    --line: rgba(20, 20, 22, 0.08);
+    --shadow-card: 0 4px 16px rgba(20, 20, 22, 0.045);
+    --shadow-hero: 0 10px 24px rgba(20, 20, 22, 0.09);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    background: var(--cream-stage);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--cream-stage);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 26px 28px 44px;
+  }
+  body.single-mobile {
+    background: var(--cream);
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  body.embed-mode {
+    background: var(--cream);
+    padding: 0;
+    min-height: auto;
+  }
+
+  /* 外部展示顶栏（双端桌面模式显示；单端全屏与总览嵌入模式隐藏） */
+  .showcase-head {
+    max-width: 1120px;
+    margin: 0 auto 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(20, 20, 22, 0.1);
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  body.single-mobile .showcase-head { display: none; }
+  .sh-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--cobalt);
+    margin-bottom: 6px;
+  }
+  .sh-kicker::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cobalt);
+  }
+  .showcase-head h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+  .showcase-head p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .spec-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .spec-chip, .nav-link-chip {
+    background: var(--paper);
+    border: 1px solid rgba(20, 20, 22, 0.09);
+    color: var(--ink-soft);
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+  }
+  .spec-chip.accent, .nav-link-chip.primary {
+    background: var(--cobalt-tint);
+    border-color: var(--cobalt-border);
+    color: var(--cobalt);
+    font-weight: 600;
+  }
+  .nav-link-chip:hover {
+    border-color: var(--cobalt);
+    color: var(--cobalt);
+  }
+  .preview-switcher, .ext-btn {
+    background: var(--paper);
+    border: 1px solid var(--cobalt-border);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ext-btn:hover { background: var(--cobalt-tint); color: var(--cobalt); }
+
+  /* 双机舞台 */
+  .stage {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, 390px);
+    justify-content: center;
+    gap: 44px;
+    align-items: start;
+  }
+  body.single-mobile .stage {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    display: block;
+  }
+  body.embed-mode .stage {
+    width: 100%;
+    max-width: 390px;
+    margin: 0 auto;
+    display: block;
+  }
+  .device-col { display: flex; flex-direction: column; align-items: center; }
+  body.single-mobile .device-col { width: 100%; align-items: stretch; }
+  .device-caption {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+  body.single-mobile .device-caption { display: none; }
+  .device-caption .cap-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .device-caption .cap-sub { font-size: 12px; color: var(--muted); }
+
+  /* 手机外框：双端模式为固定手机壳，单端全屏模式为无框自然可滚动全屏 */
+  .phone-shell {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    background: var(--cream);
+    border-radius: 40px;
+    border: 9px solid #141416;
+    box-shadow: 0 22px 48px rgba(20, 20, 22, 0.13);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  body.single-mobile .phone-shell {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  body.embed-mode .phone-shell {
+    min-height: 680px;
+    overflow: hidden;
+  }
+  .wx-nav {
+    height: 48px;
+    padding: 0 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--cream);
+    border-bottom: 1px solid rgba(20, 20, 22, 0.06);
+    flex-shrink: 0;
+  }
+  body.single-mobile:not(.embed-mode) .wx-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(250, 248, 244, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .wx-nav-title { font-size: 16px; font-weight: 600; letter-spacing: 0.02em; }
+  .wx-capsule {
+    width: 78px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(20, 20, 22, 0.12);
+    background: rgba(255, 255, 255, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    font-size: 11px;
+    color: var(--ink);
+  }
+  .phone-content {
+    flex: 1;
+    padding: 12px 16px 20px;
+    overflow-y: auto;
+  }
+  body.single-mobile .phone-content {
+    overflow: visible;
+    padding: 14px 16px 96px;
+  }
+  body.embed-mode .phone-content {
+    overflow: visible;
+    padding: 12px 16px 24px;
+  }
+  .safe-bottom {
+    height: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--cream);
+    flex-shrink: 0;
+  }
+  body.single-mobile .safe-bottom { display: none; }
+  .safe-pill {
+    width: 118px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(20, 20, 22, 0.2);
+  }
+
+  /* 全屏交互模式专属：会员端轻量化演示视角切换条（嵌入总览和双端模式隐藏） */
+  .mobile-demo-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--paper);
+    border: 1px solid rgba(20, 20, 22, 0.08);
+    border-radius: 14px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
+  }
+  body.single-mobile:not(.embed-mode) .mobile-demo-bar {
+    display: flex;
+  }
+  .mdb-label {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .mdb-select {
+    flex: 1;
+    min-width: 0;
+    background: var(--cream);
+    border: 1px solid rgba(20, 20, 22, 0.12);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: var(--ink);
+    font-family: inherit;
+  }
+
+  /* 全屏交互模式底部业务导航栏（模拟小程序 TabBar + 总览入口，仅 single-mobile 且非 embed 显示） */
+  .mobile-tabbar {
+    display: none;
+  }
+  body.single-mobile:not(.embed-mode) .mobile-tabbar {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    width: 100%;
+    max-width: 480px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(20, 20, 22, 0.09);
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    z-index: 25;
+  }
+  .mtab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    transition: background .15s ease, color .15s ease;
+  }
+  .mtab-item .mtab-sub {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--subtle);
+  }
+  .mtab-item.active {
+    background: var(--cobalt-tint);
+    color: var(--cobalt);
+  }
+  .mtab-item.active .mtab-sub {
+    color: var(--cobalt);
+  }
+
+  /* 通用组件 */
+  .sec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .surface {
+    background: var(--paper);
+    border-radius: 18px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-card);
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: transform .08s ease, opacity .15s ease;
+  }
+  button:active:not(:disabled) { transform: scale(0.985); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .state-card {
+    text-align: center;
+    padding: 28px 18px;
+    margin-top: 12px;
+  }
+  .state-card.err {
+    border: 1px solid rgba(194, 59, 43, 0.28);
+    background: #FFFDFC;
+  }
+  .state-card h3 { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .state-card.err h3 { color: var(--risk); }
+  .state-card p { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+  .state-retry {
+    margin-top: 14px;
+    background: var(--ink);
+    color: #FFFFFF;
+    border-radius: 10px;
+    padding: 8px 18px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* 会员端（锁定 V4 视觉基线） */
+  .client-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .brand-lockup { display: flex; align-items: center; gap: 8px; }
+  .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cobalt); }
+  .brand-name { font-size: 16px; font-weight: 700; letter-spacing: 0.06em; color: var(--ink); }
+  .brand-sub { font-size: 12px; color: var(--muted); }
+  .member-pill {
+    background: var(--paper);
+    border: 1px solid rgba(20, 20, 22, 0.1);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .flagship-card {
+    background:
+      radial-gradient(110% 80% at 90% 8%, rgba(69, 123, 255, 0.2) 0%, rgba(20, 20, 22, 0) 56%),
+      linear-gradient(160deg, #1C1D22 0%, #121215 100%);
+    color: var(--cream);
+    border-radius: 22px;
+    padding: 20px 18px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: var(--shadow-hero);
+  }
+  .fc-head { display: flex; justify-content: space-between; align-items: center; }
+  .fc-kicker { font-size: 13px; letter-spacing: 0.12em; color: #D2D6DF; font-weight: 600; }
+  .valid-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(30, 78, 216, 0.3);
+    border: 1px solid rgba(120, 165, 255, 0.5);
+    color: #E0EBFF;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 11px;
+    border-radius: 999px;
+  }
+  .valid-badge i { width: 6px; height: 6px; border-radius: 50%; background: #6797FF; display: inline-block; }
+
+  .bal-hero { display: flex; align-items: flex-end; gap: 12px; margin: 18px 0 14px; }
+  .bal-num {
+    font-size: 62px;
+    font-weight: 600;
+    line-height: 0.9;
+    color: #FFFFFF;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .bal-meta { display: flex; flex-direction: column; gap: 4px; padding-bottom: 3px; }
+  .bal-unit { font-size: 15px; font-weight: 500; color: #F3F4F6; }
+  .bal-hint { font-size: 12px; color: #C4C9D4; }
+  .bal-hint.warn { color: #FFB4AB; }
+
+  .progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .progress-txt { font-size: 12px; color: #C4C9D4; }
+  .extra-badge {
+    font-size: 11px;
+    color: #E0EBFF;
+    background: rgba(69, 123, 255, 0.38);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .dots-track { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-bottom: 16px; }
+  .dot-seg { height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
+  .dot-seg.on { background: var(--cobalt-bright); }
+
+  .code-panel {
+    width: 100%;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 13px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    color: #FFFFFF;
+  }
+  .code-panel:hover { background: rgba(255, 255, 255, 0.11); }
+  .code-label { font-size: 11px; color: #D2D6DF; }
+  .code-num {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #FFFFFF;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .code-boundary { font-size: 10px; color: #A6ACB8; margin-top: 4px; }
+  .barcode-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
+  .barcode-mini {
+    background: #FAF8F4;
+    border-radius: 9px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    gap: 2.5px;
+    height: 40px;
+  }
+  .barcode-mini span { display: inline-block; height: 100%; background: #141416; border-radius: 1px; }
+  .barcode-zoom-lbl { font-size: 10px; color: #93B4FF; }
+
+  .fc-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 12px;
+    gap: 8px;
+  }
+  .holder-name { font-size: 15px; font-weight: 600; color: #FFFFFF; }
+  .holder-phone { font-size: 12px; color: #C4C9D4; margin-left: 8px; }
+  .holder-stat { font-size: 12px; color: #C4C9D4; white-space: nowrap; }
+
+  .benefit-strip {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .benefit-strip .sep { color: #A6ACB5; }
+
+  .rec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    gap: 10px;
+  }
+  .rec-row:first-child { padding-top: 2px; }
+  .rec-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .rec-left { flex: 1; min-width: 0; }
+  .rec-title-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rec-title { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .rec-title.revoked { text-decoration: line-through; color: var(--subtle); }
+  .revoked-pill {
+    font-size: 11px;
+    color: var(--warn);
+    background: var(--warn-tint);
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .rec-time { font-size: 12px; color: var(--subtle); margin-top: 3px; }
+  .rec-right { text-align: right; white-space: nowrap; }
+  .rec-delta { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rec-delta.plus { color: var(--cobalt); }
+  .rec-delta.minus { color: var(--ink); }
+  .rec-bal { font-size: 11px; color: var(--subtle); margin-top: 2px; }
+  .client-foot-note { text-align: center; font-size: 12px; color: var(--subtle); margin-top: 16px; }
+
+  /* 会员码放大弹窗 */
+  .code-modal-mask {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 20, 22, 0.56);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 40;
+  }
+  body.single-mobile:not(.embed-mode) .code-modal-mask {
+    position: fixed;
+  }
+  .code-modal-mask.open { display: flex; }
+  .code-modal-card {
+    width: 100%;
+    max-width: 360px;
+    background: #FFFFFF;
+    border-radius: 22px;
+    padding: 24px 20px 18px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(20, 20, 22, 0.22);
+  }
+  .cm-title { font-size: 16px; font-weight: 700; color: var(--ink); }
+  .cm-sub { font-size: 13px; color: var(--muted); margin: 4px 0 16px; }
+  .cm-barcode {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    height: 64px;
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+  .cm-barcode span { display: inline-block; height: 100%; background: var(--ink); border-radius: 1px; }
+  .cm-code { font-size: 30px; font-weight: 700; letter-spacing: 0.16em; color: var(--ink); margin-bottom: 12px; }
+  .cm-note {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 10px 12px;
+    line-height: 1.5;
+    text-align: left;
+    margin-bottom: 14px;
+  }
+  .cm-close {
+    width: 100%;
+    background: var(--ink);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* 老板管理端（锁定 V4 视觉基线 + 续费确认/误续费撤销/个人流水隔离） */
+  .admin-utility {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .summary-inline { font-size: 13px; color: var(--muted); }
+  .summary-inline b { color: var(--ink); font-weight: 600; }
+  .btn-new-chip {
+    background: var(--cobalt-tint);
+    color: var(--cobalt);
+    border: 1px solid var(--cobalt-border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search-wrap { flex: 1; position: relative; min-width: 0; }
+  .search-input {
+    width: 100%;
+    background: var(--paper);
+    border: 1px solid rgba(20, 20, 22, 0.12);
+    border-radius: 12px;
+    padding: 10px 28px 10px 12px;
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--cobalt); }
+  .btn-clear-q {
+    display: none;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    color: var(--subtle);
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+  .btn-clear-q.show { display: inline-block; }
+  .btn-scan {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .focus-panel {
+    background: linear-gradient(160deg, #1C1D22 0%, #121215 100%);
+    color: var(--cream);
+    border-radius: 18px;
+    padding: 14px 15px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-hero);
+  }
+  .fp-compact-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .fp-id-col { flex: 1; min-width: 0; }
+  .fp-id-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .fp-sub-line { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 11px; color: #A6ACB8; flex-wrap: wrap; }
+  .fp-clear-btn { background: none; color: #93B4FF; font-size: 11px; padding: 0; }
+  .fp-name { font-size: 19px; font-weight: 700; color: #FFFFFF; }
+  .fp-code { font-size: 13px; color: #C4C9D4; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+  .fp-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500; }
+  .fp-pill.low { background: rgba(217, 119, 6, 0.34); color: #FDE68A; }
+  .fp-pill.risk { background: rgba(194, 59, 43, 0.36); color: #FFD0CA; }
+  .fp-bal { display: flex; align-items: baseline; gap: 3px; flex-shrink: 0; }
+  .fp-bal-num { font-size: 32px; font-weight: 700; line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+  .fp-bal-num.risk { color: #FF9486; }
+  .fp-bal-unit { font-size: 13px; color: #C4C9D4; }
+
+  .focus-empty {
+    background: var(--paper);
+    border: 1px dashed rgba(20, 20, 22, 0.18);
+    border-radius: 18px;
+    padding: 13px 15px;
+    margin-bottom: 12px;
+  }
+  .fe-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .fe-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .confirm-inline {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .confirm-inline.renew-mode {
+    background: rgba(30, 78, 216, 0.2);
+    border-color: rgba(120, 165, 255, 0.45);
+  }
+  .confirm-inline-title { font-size: 12px; font-weight: 700; color: #DCE8FF; margin-bottom: 5px; }
+  .confirm-inline p { font-size: 12px; color: #F3F4F6; margin-bottom: 8px; line-height: 1.45; }
+  .confirm-inline-calc {
+    font-size: 12px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.09);
+    border-radius: 8px;
+    padding: 6px 9px;
+    margin-bottom: 9px;
+  }
+  .confirm-inline-btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+  .btn-c-no { background: rgba(255, 255, 255, 0.14); color: #E5E7EB; border-radius: 10px; padding: 9px; font-size: 12px; font-weight: 600; }
+  .btn-c-yes { background: #FFFFFF; color: var(--ink); border-radius: 10px; padding: 9px; font-size: 12px; font-weight: 700; }
+  .btn-c-renew { background: var(--cobalt); color: #FFFFFF; border-radius: 10px; padding: 9px; font-size: 12px; font-weight: 700; }
+
+  .fp-actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
+  .btn-deduct {
+    background: #FFFFFF;
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 10px 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .btn-renew {
+    background: var(--cobalt);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .fb-bar {
+    display: none;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    margin-bottom: 10px;
+    background: var(--cobalt-tint);
+    color: var(--cobalt);
+    line-height: 1.45;
+  }
+  .fb-bar.show { display: block; }
+  .fb-bar.err { background: var(--risk-tint); color: var(--risk); }
+
+  .member-logs-wrap { margin-bottom: 12px; }
+
+  .list-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 4px 0 8px;
+  }
+  .list-title { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .filter-chip {
+    background: var(--warn-tint);
+    border: 1px solid rgba(161, 98, 7, 0.24);
+    color: #854D0E;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .filter-chip.on {
+    background: var(--cobalt-tint);
+    border-color: var(--cobalt);
+    color: var(--cobalt);
+  }
+
+  .pick-list { padding: 6px; margin-bottom: 12px; }
+  .pick-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 11px;
+    border-radius: 12px;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+  }
+  .pick-row.active { background: var(--cobalt-tint); border-left-color: var(--cobalt); }
+  .pick-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .pick-sub { font-size: 12px; color: var(--subtle); margin-top: 2px; }
+  .pick-right { display: flex; align-items: center; gap: 8px; }
+  .pick-bal { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pick-bal.low { color: var(--warn); }
+  .pick-bal.risk { color: var(--risk); }
+  .pick-tag { font-size: 11px; font-weight: 600; color: var(--cobalt); background: #FFFFFF; padding: 2px 8px; border-radius: 999px; }
+
+  .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .entry-card {
+    background: var(--paper);
+    border: 1px solid rgba(20, 20, 22, 0.08);
+    border-radius: 14px;
+    padding: 11px 12px;
+    text-align: left;
+    box-shadow: var(--shadow-card);
+  }
+  .entry-card.on { border-color: var(--cobalt); background: var(--cobalt-tint); }
+  .entry-name { font-size: 13px; font-weight: 600; color: var(--ink); display: block; }
+  .entry-desc { font-size: 11px; color: var(--subtle); display: block; margin-top: 3px; }
+
+  /* 按需展开面板 */
+  .drawer-panel { display: none; margin-bottom: 12px; }
+  .drawer-panel.open { display: block; }
+  .drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .drawer-h { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .drawer-actions-top { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .sec-link { font-size: 12px; color: var(--cobalt); font-weight: 600; background: none; padding: 0; }
+  .sec-close { font-size: 12px; color: var(--subtle); background: none; padding: 0; }
+
+  .drawer-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .drawer-btns { display: flex; gap: 8px; }
+  .btn-soft { flex: 1; background: var(--cream); color: var(--muted); border-radius: 10px; padding: 9px; font-size: 12px; font-weight: 600; }
+  .btn-cobalt { flex: 2; background: var(--cobalt); color: #FFFFFF; border-radius: 10px; padding: 9px; font-size: 12px; font-weight: 600; }
+
+  .log-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .log-filter-ctrl {
+    width: 100%;
+    background: var(--cream);
+    border: 1px solid rgba(20, 20, 22, 0.12);
+    border-radius: 9px;
+    padding: 6px 8px;
+    font-size: 12px;
+    color: var(--ink);
+    font-family: inherit;
+  }
+  .filter-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--cobalt-tint);
+    color: var(--cobalt);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 11px;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
+  .tech-meta {
+    display: none;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--cream);
+    padding: 4px 8px;
+    border-radius: 6px;
+    word-break: break-all;
+  }
+  .show-tech .tech-meta { display: block; }
+  .btn-revoke {
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--risk);
+    background: var(--risk-tint);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .btn-revoke-disabled {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 10px;
+    color: var(--subtle);
+    background: #F3F4F6;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .revoke-confirm-box {
+    background: var(--warn-tint);
+    border: 1px solid rgba(161, 98, 7, 0.24);
+    border-radius: 9px;
+    padding: 7px 9px;
+    margin-top: 6px;
+  }
+  .revoke-confirm-tip { font-size: 11px; color: #854D0E; line-height: 1.45; }
+  .revoke-confirm-err { font-size: 11px; color: var(--risk); line-height: 1.45; }
+  .revoke-confirm-row { display: flex; align-items: center; gap: 12px; margin-top: 5px; font-size: 12px; }
+  .revoke-yes { background: none; color: var(--risk); font-weight: 700; font-size: 12px; }
+  .revoke-no { background: none; color: var(--muted); font-size: 12px; }
+
+  .private-kpi {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 10px 6px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .pk-num { font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .pk-num.risk { color: var(--risk); }
+  .pk-lbl { font-size: 11px; color: var(--subtle); margin-top: 2px; }
+  .privacy-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
+  .private-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .private-row:last-of-type { border-bottom: none; }
+  .private-code { font-size: 12px; color: var(--subtle); margin-left: 6px; }
+  .private-boundary {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--subtle);
+    background: var(--cream);
+    border-radius: 8px;
+    padding: 8px 10px;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 880px) {
+    .stage { grid-template-columns: 390px; }
+  }
+</style>
+</head>
+<body>
+  <header class="showcase-head">
+    <div>
+      <div class="sh-kicker">美发工作室 · V4 视觉基线 · 全屏完整交互版</div>
+      <h1>美发工作室次卡会员系统 · 双端交互预览</h1>
+      <p>保留 V4 视觉与既有本地体验数据｜续费+10 二次确认 · 误续费撤销 · 个人流水隔离 · 全部流水筛选 · 三入口直达</p>
+    </div>
+    <div class="spec-bar">
+      <a class="nav-link-chip primary" href="./client.html">会员端全屏版</a>
+      <a class="nav-link-chip primary" href="./admin.html">老板端全屏版</a>
+      <a class="nav-link-chip primary" href="./overview.html">全页面总览 (14态)</a>
+      <select id="externalStateSelect" class="preview-switcher" aria-label="快捷切换关键状态预览">
+        <option value="dual">状态：双端默认首屏</option>
+        <option value="client-zoom">状态：会员码放大出示</option>
+        <option value="client-low">状态：会员端低余次提醒</option>
+        <option value="client-zero">状态：会员端余次已用完</option>
+        <option value="client-empty">状态：会员端空态（未办卡）</option>
+        <option value="admin-selected">状态：老板端选中会员与个人流水</option>
+        <option value="admin-confirm">状态：核销二次确认</option>
+        <option value="admin-renew">状态：续费 +10 二次确认</option>
+        <option value="admin-zero">状态：余 0 次禁扣拦截</option>
+        <option value="admin-result">状态：操作成功结果反馈</option>
+        <option value="admin-logs">状态：全部流水与多维筛选</option>
+        <option value="admin-private">状态：私密后台与统计</option>
+        <option value="admin-create">状态：新客办卡（防重）</option>
+        <option value="admin-denied">状态：非店长角色拦截</option>
+      </select>
+      <select id="externalClientSelect" class="preview-switcher" aria-label="外部预览切换示例会员"></select>
+      <button id="extResetDemo" class="ext-btn">恢复示例数据</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- 会员端 -->
+    <div class="device-col" id="colClient">
+      <div class="device-caption">
+        <span class="cap-title">会员端 · 我的次卡</span>
+        <span class="cap-sub">同机本地存储模拟同步 · 仅见本人记录</span>
+      </div>
+      <section class="phone-shell">
+        <div class="wx-nav">
+          <span class="wx-nav-title">我的次卡</span>
+          <div class="wx-capsule"><span>•••</span><span>◎</span></div>
+        </div>
+        <div class="phone-content">
+          <div class="mobile-demo-bar" id="mobileClientSwitcherBar">
+            <span class="mdb-label">演示视角</span>
+            <select id="mobileClientSelect" class="mdb-select" aria-label="切换会员端演示视角"></select>
+          </div>
+          <div class="client-top">
+            <div class="brand-lockup">
+              <span class="brand-dot"></span>
+              <span class="brand-name">美发工作室</span>
+              <span class="brand-sub">专属次卡</span>
+            </div>
+            <span class="member-pill">实名会员</span>
+          </div>
+          <div id="clientMainArea"></div>
+        </div>
+        <div class="safe-bottom"><span class="safe-pill"></span></div>
+
+        <!-- 会员码点击放大浮层 -->
+        <div id="codeModalMask" class="code-modal-mask">
+          <div class="code-modal-card" id="codeModalBody"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 老板端 -->
+    <div class="device-col" id="colAdmin">
+      <div class="device-caption">
+        <span class="cap-title">老板端 · 店务次卡管理</span>
+        <span class="cap-sub">核销/续费二次确认 · 个人流水 · 误续费撤销</span>
+      </div>
+      <section class="phone-shell">
+        <div class="wx-nav">
+          <span class="wx-nav-title">店务次卡管理</span>
+          <div class="wx-capsule"><span>•••</span><span>◎</span></div>
+        </div>
+        <div class="phone-content" id="adminWrap">
+          <div id="adminAuthGuard"></div>
+          <div id="adminBody">
+            <!-- 顶部精简摘要 + 新客办卡 -->
+            <div class="admin-utility">
+              <span id="topSummaryText" class="summary-inline"></span>
+              <button class="btn-new-chip" id="btnToggleCreate">+ 新客办卡</button>
+            </div>
+
+            <!-- 第一步：搜索 / 查找会员 -->
+            <div class="search-row">
+              <div class="search-wrap">
+                <input id="adminSearch" class="search-input" placeholder="输入会员码、姓名或手机号" />
+                <button type="button" id="btnClearSearch" class="btn-clear-q" aria-label="清空搜索">×</button>
+              </div>
+              <button id="btnFindMember" class="btn-scan">查找会员</button>
+            </div>
+
+            <!-- 按需展开：新客办卡 -->
+            <div id="createDrawer" class="surface drawer-panel">
+              <div class="drawer-head">
+                <span class="drawer-h">新客办卡（一人一卡 · 初始 10 次）</span>
+                <button class="sec-close" id="btnCloseCreate">收起</button>
+              </div>
+              <div class="drawer-inputs">
+                <input id="inNewName" class="search-input" placeholder="会员姓名（必填）" />
+                <input id="inNewPhone" class="search-input" maxlength="11" placeholder="11 位手机号（防重）" />
+              </div>
+              <div class="drawer-btns">
+                <button class="btn-soft" id="btnCancelCreate">取消</button>
+                <button class="btn-cobalt" id="btnConfirmCreate">确认办卡 (+10次)</button>
+              </div>
+            </div>
+
+            <!-- 第二步 & 第三步：当前会员确认 + 核销/续费二次确认 -->
+            <div id="adminFocus"></div>
+            <div id="adminFeedback" class="fb-bar"></div>
+
+            <!-- 选中会员后的个人操作流水（默认仅当前会员，时间倒序，支持误扣/误续费撤销） -->
+            <div id="memberPersonalLogs"></div>
+
+            <!-- 合并续费提醒与筛选的简洁会员列表 -->
+            <div class="list-head">
+              <span id="adminListLabel" class="list-title">会员列表</span>
+              <button id="btnLowFilter" class="filter-chip"></button>
+            </div>
+            <div id="adminPickList" class="surface pick-list"></div>
+
+            <!-- 低频功能唯一入口 -->
+            <div class="entry-grid">
+              <button id="btnEntryLogs" class="entry-card">
+                <span class="entry-name">全部流水与筛选</span>
+                <span id="entryLogsDesc" class="entry-desc">按会员/日期/类型筛选</span>
+              </button>
+              <button id="btnEntryPrivate" class="entry-card">
+                <span class="entry-name">私密后台与统计</span>
+                <span class="entry-desc">店长权限 · 隐私与汇总</span>
+              </button>
+            </div>
+
+            <!-- 按需展开：全部流水（独立管理入口，不堆首页） -->
+            <div id="logsDrawer" class="surface drawer-panel">
+              <div class="drawer-head">
+                <span class="drawer-h">全部操作流水（店长审计）</span>
+                <div class="drawer-actions-top">
+                  <button class="sec-link" id="btnToggleTech">查看单号</button>
+                  <button class="sec-close" id="btnCloseLogs">收起</button>
+                </div>
+              </div>
+              <div class="log-filters">
+                <select id="logFilterMember" class="log-filter-ctrl" aria-label="按会员筛选"></select>
+                <select id="logFilterAction" class="log-filter-ctrl" aria-label="按操作类型筛选">
+                  <option value="">全部类型</option>
+                  <option value="CREATE">首次开卡</option>
+                  <option value="CONSUME">服务核销</option>
+                  <option value="RENEW">次卡续费</option>
+                  <option value="REVOKE">误扣撤销</option>
+                  <option value="REVOKE_RENEW">误续费撤销</option>
+                </select>
+                <select id="logFilterDateRange" class="log-filter-ctrl" aria-label="按时间范围筛选">
+                  <option value="">全部日期</option>
+                  <option value="today">今天</option>
+                  <option value="7d">近 7 天</option>
+                </select>
+                <input id="logFilterDate" type="date" class="log-filter-ctrl" aria-label="按具体日期筛选" />
+              </div>
+              <div id="logFilterStatus" class="filter-status"></div>
+              <div id="adminLogs"></div>
+            </div>
+
+            <!-- 按需展开：私密后台 -->
+            <div id="privateDrawer" class="surface drawer-panel">
+              <div class="drawer-head">
+                <span class="drawer-h">店长私密后台</span>
+                <button class="sec-close" id="btnClosePrivate">收起</button>
+              </div>
+              <div id="privateContent"></div>
+            </div>
+          </div>
+        </div>
+        <div class="safe-bottom"><span class="safe-pill"></span></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 全屏交互版底部业务导航（双端桌面模式与总览嵌入模式隐藏） -->
+  <nav class="mobile-tabbar" id="mobileTabbar" aria-label="业务端与总览切换导航">
+    <a class="mtab-item" id="navClientLink" href="./index.html?view=client">
+      <span>我的次卡</span>
+      <span class="mtab-sub">会员端</span>
+    </a>
+    <a class="mtab-item" id="navAdminLink" href="./index.html?view=admin">
+      <span>店务管理</span>
+      <span class="mtab-sub">老板端</span>
+    </a>
+    <a class="mtab-item" id="navOverviewLink" href="./overview.html">
+      <span>全页面总览</span>
+      <span class="mtab-sub">14 态索引</span>
+    </a>
+  </nav>
+
+<script src="../core/cardStore.js"></script>
+<script>
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const viewMode = params.get("view") || "dual";
+  const isEmbed = params.get("embed") === "1";
+
+  if (viewMode === "overview") {
+    window.location.replace("./overview.html");
+    return;
+  }
+
+  const clientSingleViews = ["client", "client-zoom", "client-low", "client-zero", "client-empty"];
+  const adminSingleViews = [
+    "admin",
+    "admin-selected",
+    "admin-confirm",
+    "admin-result",
+    "admin-renew",
+    "admin-zero",
+    "admin-logs",
+    "admin-private",
+    "admin-create",
+    "admin-denied",
+  ];
+
+  const isClientSingle = clientSingleViews.includes(viewMode);
+  const isAdminSingle = adminSingleViews.includes(viewMode);
+
+  if (isEmbed) {
+    document.body.classList.add("embed-mode");
+  }
+
+  if (isClientSingle) {
+    document.body.classList.add("single-mobile");
+    document.getElementById("colAdmin").style.display = "none";
+    document.title = "我的次卡 · 美发工作室会员端";
+    document.getElementById("navClientLink").classList.add("active");
+  } else if (isAdminSingle) {
+    document.body.classList.add("single-mobile");
+    document.getElementById("colClient").style.display = "none";
+    document.title = "店务次卡管理 · 美发工作室老板端";
+    document.getElementById("navAdminLink").classList.add("active");
+  }
+
+  const { HairCardStore, createMemoryStorage, LOW_BALANCE_THRESHOLD, RENEW_SESSIONS, ROLES } = window.HairCardCore;
+  // 总览嵌入预览使用独立内存沙箱，绝不修改或清除用户本地 localStorage 体验数据
+  const store = isEmbed
+    ? new HairCardStore({ strictAuth: true, storage: createMemoryStorage() })
+    : new HairCardStore({ strictAuth: true });
+  store.seedDemoDataIfEmpty();
+
+  const ownerActor = { role: ROLES.OWNER, operator: "主理人" };
+  let activeAdminActor = ownerActor;
+  let clientMemberId = params.get("member") || "80210001";
+  let forceClientEmpty = false;
+  let showAllClientLogs = false;
+  let adminMemberId = "";
+  let showAllMemberLogs = false;
+  let query = "";
+  let onlyLow = false;
+  let activePanel = "";
+  let showTech = false;
+  let showPrivatePhone = false;
+
+  // 核销二次确认（绑定会员与版本）
+  let pendingConfirmConsume = false;
+  let pendingConsumeOpId = "";
+  let pendingConsumeMemberId = "";
+  let pendingConsumeVersion = null;
+
+  // 续费 +10 二次确认（绑定会员与版本）
+  let pendingConfirmRenew = false;
+  let pendingRenewOpId = "";
+  let pendingRenewMemberId = "";
+  let pendingRenewVersion = null;
+
+  // 撤销二次确认（误扣撤销 & 误续费撤销）
+  let pendingRevokeOpId = "";
+  let pendingRevokeActionOpId = "";
+  let pendingRevokeMemberId = "";
+  let pendingRevokeType = "";
+  let pendingRevokeVersion = null;
+
+  // 全部流水筛选条件
+  let logFilterMember = "";
+  let logFilterAction = "";
+  let logFilterDateRange = "";
+  let logFilterDate = "";
+
+  let showCodeModal = false;
+  let submitting = false;
+  let feedbackMsg = "";
+  let feedbackErr = false;
+
+  function genOpId(prefix, mid) {
+    return `${prefix}-${mid || "NEW"}-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  }
+
+  function clearPendingConfirms() {
+    pendingConfirmConsume = false;
+    pendingConsumeOpId = "";
+    pendingConsumeMemberId = "";
+    pendingConsumeVersion = null;
+    pendingConfirmRenew = false;
+    pendingRenewOpId = "";
+    pendingRenewMemberId = "";
+    pendingRenewVersion = null;
+    pendingRevokeOpId = "";
+    pendingRevokeActionOpId = "";
+    pendingRevokeMemberId = "";
+    pendingRevokeType = "";
+    pendingRevokeVersion = null;
+  }
+
+  const cleanTitle = (l) => {
+    if (l.action === "CREATE") return "办理十次美发会员卡";
+    if (l.action === "RENEW") return "次卡续费 · 累加 10 次";
+    if (l.action === "REVOKE") return "误扣撤销 · 退回 1 次";
+    if (l.action === "REVOKE_RENEW") return "误续费撤销 · 扣回 10 次";
+    return String(l.note || "到店美发服务").trim();
+  };
+
+  const fmtTime = (iso, idx, opId) => {
+    const demoTimes = ["12/21 15:40", "12/03 18:05", "11/20 14:15", "11/02 10:15", "10/22 16:30"];
+    if (/^\d{8}-/.test(String(opId || ""))) {
+      return demoTimes[idx % demoTimes.length];
+    }
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return demoTimes[idx % demoTimes.length];
+    return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  };
+
+  function setFeedback(msg, isErr) {
+    feedbackMsg = msg || "";
+    feedbackErr = Boolean(isErr);
+  }
+
+  function applyPresetState(mode) {
+    activeAdminActor = ownerActor;
+    forceClientEmpty = false;
+    showCodeModal = false;
+    adminMemberId = "";
+    showAllMemberLogs = false;
+    activePanel = "";
+    clearPendingConfirms();
+    showPrivatePhone = false;
+    setFeedback("", false);
+
+    if (mode === "client-zoom") {
+      clientMemberId = "80210001";
+      showCodeModal = true;
+    } else if (mode === "client-low") {
+      clientMemberId = "80210002";
+    } else if (mode === "client-zero") {
+      clientMemberId = "80210003";
+    } else if (mode === "client-empty") {
+      forceClientEmpty = true;
+    } else if (mode === "admin-selected") {
+      adminMemberId = "80210001";
+    } else if (mode === "admin-zero") {
+      adminMemberId = "80210003";
+    } else if (mode === "admin-confirm") {
+      adminMemberId = "80210001";
+      const cur = store.getMemberCardView("80210001", ownerActor);
+      if (cur && cur.balance >= 1) {
+        pendingConfirmConsume = true;
+        pendingConsumeOpId = genOpId("核销", cur.memberId);
+        pendingConsumeMemberId = cur.memberId;
+        pendingConsumeVersion = cur.version;
+      }
+    } else if (mode === "admin-renew") {
+      adminMemberId = "80210001";
+      const cur = store.getMemberCardView("80210001", ownerActor);
+      if (cur) {
+        pendingConfirmRenew = true;
+        pendingRenewOpId = genOpId("续费", cur.memberId);
+        pendingRenewMemberId = cur.memberId;
+        pendingRenewVersion = cur.version;
+      }
+    } else if (mode === "admin-result") {
+      adminMemberId = "80210001";
+      const cur = store.getMemberCardView("80210001", ownerActor);
+      if (cur) {
+        setFeedback(`操作成功示例：${cur.memberName} 当前剩余 ${cur.balance} 次（个人流水已同步更新）`, false);
+      }
+    } else if (mode === "admin-logs") {
+      activePanel = "logs";
+      showTech = true;
+    } else if (mode === "admin-private") {
+      activePanel = "private";
+      showPrivatePhone = true;
+    } else if (mode === "admin-create") {
+      activePanel = "create";
+    } else if (mode === "admin-denied") {
+      activeAdminActor = { role: ROLES.MEMBER, memberId: "80210001" };
+    }
+  }
+
+  applyPresetState(viewMode);
+  const extStateSel = document.getElementById("externalStateSelect");
+  if (extStateSel && Array.from(extStateSel.options).some((o) => o.value === viewMode)) {
+    extStateSel.value = viewMode;
+  }
+
+  function renderLogItemsHtml(logs, showMemberName) {
+    if (!logs.length) {
+      return '<div style="text-align:center;padding:12px 0;font-size:12px;color:#646973">暂无操作流水</div>';
+    }
+    return logs
+      .map((l, idx) => {
+        const canRevokeConsume = l.action === "CONSUME" && !l.revoked;
+        const canRevokeRenew = l.action === "RENEW" && !l.revoked;
+        const canRevoke = canRevokeConsume || canRevokeRenew;
+        const asking = pendingRevokeOpId === l.opId;
+        let askHtml = "";
+        if (asking) {
+          const card = store.getMemberCardView(l.memberId, activeAdminActor);
+          if (l.action === "RENEW" && card && card.balance < RENEW_SESSIONS) {
+            askHtml = `<div class="revoke-confirm-box">
+              <div class="revoke-confirm-err">当前仅余 ${card.balance} 次，不足扣回 ${RENEW_SESSIONS} 次，禁止撤销该笔续费</div>
+              <div class="revoke-confirm-row"><button class="revoke-no" data-revoke-no="1">知道了</button></div>
+            </div>`;
+          } else {
+            const tipText =
+              l.action === "RENEW"
+                ? `确认撤销 ${l.memberName} 该笔续费？将原子扣回 ${RENEW_SESSIONS} 次（${card.balance} → ${card.balance - RENEW_SESSIONS} 次）`
+                : `确认撤销 ${l.memberName} 该笔核销？将退回 1 次（${card.balance} → ${card.balance + 1} 次）`;
+            askHtml = `<div class="revoke-confirm-box">
+              <div class="revoke-confirm-tip">${tipText}</div>
+              <div class="revoke-confirm-row">
+                <button class="revoke-yes" data-revoke-ok="${l.opId}" data-revoke-mid="${l.memberId}" data-revoke-act="${l.action}" ${submitting ? "disabled" : ""}>确认撤销</button>
+                <button class="revoke-no" data-revoke-no="1">取消</button>
+              </div>
+            </div>`;
+          }
+        }
+        const titlePrefix = showMemberName ? `${l.memberName} · ` : "";
+        return `
+          <div class="rec-row">
+            <div class="rec-left">
+              <div class="rec-title-line">
+                <span class="rec-title ${l.revoked ? "revoked" : ""}">${titlePrefix}${l.actionLabel}</span>
+                ${l.revoked ? '<span class="revoked-pill">已撤销</span>' : ""}
+              </div>
+              <div class="rec-time">${fmtTime(l.createdAt, idx, l.opId)} · ${cleanTitle(l)}</div>
+              <div class="tech-meta">单号 ${l.opId} · 经手 ${l.operator}${l.relatedOpId ? " · 关联 " + l.relatedOpId : ""}</div>
+              ${askHtml}
+            </div>
+            <div class="rec-right">
+              <div class="rec-delta ${l.delta > 0 ? "plus" : "minus"}">${l.delta > 0 ? "+" + l.delta : l.delta}</div>
+              <div class="rec-bal">${l.balanceBefore} → ${l.balanceAfter} 次</div>
+              ${canRevoke && !asking ? `<button class="btn-revoke" data-revoke-ask="${l.opId}" data-revoke-mid="${l.memberId}" data-revoke-act="${l.action}">${canRevokeRenew ? "撤销误续费" : "撤销误扣"}</button>` : ""}
+              ${l.revoked ? '<span class="btn-revoke-disabled">已撤销</span>' : ""}
+            </div>
+          </div>`;
+      })
+      .join("");
+  }
+
+  function renderClient(cards) {
+    if (!cards.find((c) => c.memberId === clientMemberId) && cards[0]) clientMemberId = cards[0].memberId;
+    const extSel = document.getElementById("externalClientSelect");
+    if (extSel) {
+      extSel.innerHTML = cards
+        .map(
+          (c) =>
+            `<option value="${c.memberId}" ${c.memberId === clientMemberId ? "selected" : ""}>预览会员：${c.memberName}（余 ${c.balance} 次）</option>`
+        )
+        .join("");
+    }
+
+    const mobSel = document.getElementById("mobileClientSelect");
+    if (mobSel) {
+      mobSel.innerHTML =
+        cards
+          .map(
+            (c) =>
+              `<option value="${c.memberId}" ${!forceClientEmpty && c.memberId === clientMemberId ? "selected" : ""}>${c.memberName}（余 ${c.balance} 次 · ${c.memberCode}）</option>`
+          )
+          .join("") +
+        `<option value="__EMPTY__" ${forceClientEmpty ? "selected" : ""}>未办卡空态（新客未绑定）</option>`;
+    }
+
+    const clientArea = document.getElementById("clientMainArea");
+    const mask = document.getElementById("codeModalMask");
+
+    if (forceClientEmpty) {
+      mask.classList.remove("open");
+      clientArea.innerHTML = `
+        <div class="surface state-card">
+          <h3>暂未查询到您的会员次卡</h3>
+          <p>本店实行一人一卡（初始 10 次 · 长期有效），到店请主理人为您开卡绑定后即可查看。</p>
+          <button type="button" class="state-retry" id="btnClientExitEmpty">返回示例会员</button>
+        </div>`;
+      document.getElementById("btnClientExitEmpty").addEventListener("click", () => {
+        forceClientEmpty = false;
+        render();
+      });
+      return;
+    }
+
+    const memberActor = { role: ROLES.MEMBER, memberId: clientMemberId };
+    let cur = null;
+    try {
+      cur = store.getMemberCardView(clientMemberId, memberActor);
+    } catch (err) {
+      mask.classList.remove("open");
+      clientArea.innerHTML = `
+        <div class="surface state-card err">
+          <h3>暂时无法查看次卡</h3>
+          <p>${err.message}</p>
+        </div>`;
+      return;
+    }
+
+    if (!cur) {
+      mask.classList.remove("open");
+      clientArea.innerHTML = `
+        <div class="surface state-card">
+          <h3>暂未查询到您的会员次卡</h3>
+          <p>请联系主理人核对绑定信息。</p>
+        </div>`;
+      return;
+    }
+
+    const bal = cur.balance;
+    const filled = Math.min(10, bal);
+    const extra = Math.max(0, bal - 10);
+    const dots = Array.from({ length: 10 }, (_, i) => `<span class="dot-seg ${i < filled ? "on" : ""}"></span>`).join("");
+    const progressTxt =
+      extra > 0 ? `当前剩余次数 ${bal} 次 · 续卡累加 +${extra} 次` : `当前剩余次数 ${bal} / 10 次`;
+    const isLow = bal <= LOW_BALANCE_THRESHOLD;
+    const hint =
+      bal === 0
+        ? "余次已用完，请联系主理人续卡"
+        : isLow
+          ? `仅剩 ${bal} 次，建议提前联系续卡`
+          : "每次到店服务核销 1 次";
+
+    const allMemberLogs = store.listMemberLogs(cur.memberId, memberActor);
+    const cLogs = showAllClientLogs ? allMemberLogs : allMemberLogs.slice(0, 5);
+
+    clientArea.innerHTML = `
+      <div class="flagship-card">
+        <div class="fc-head">
+          <span class="fc-kicker">十次美发会员卡</span>
+          <span class="valid-badge"><i></i>长期有效</span>
+        </div>
+        <div class="bal-hero">
+          <span class="bal-num">${bal}</span>
+          <div class="bal-meta">
+            <span class="bal-unit">次可用</span>
+            <span class="bal-hint ${isLow ? "warn" : ""}">${hint}</span>
+          </div>
+        </div>
+        <div class="progress-row">
+          <span class="progress-txt">${progressTxt}</span>
+          ${extra > 0 ? `<span class="extra-badge">累加 +${extra} 次</span>` : ""}
+        </div>
+        <div class="dots-track">${dots}</div>
+        <button type="button" class="code-panel" id="btnOpenCodeModal">
+          <div>
+            <div class="code-label">专属会员码 · 点击放大出示</div>
+            <div class="code-num">${cur.memberCode}</div>
+            <div class="code-boundary">条码为原型示意，到店请出示或报数字码核销</div>
+          </div>
+          <div class="barcode-col">
+            <div class="barcode-mini" aria-hidden="true">
+              <span style="width:2.5px"></span><span style="width:1.5px"></span><span style="width:3.5px"></span>
+              <span style="width:1.5px"></span><span style="width:2.5px"></span><span style="width:1.5px"></span>
+              <span style="width:3.5px"></span><span style="width:2.5px"></span><span style="width:1.5px"></span>
+              <span style="width:2.5px"></span><span style="width:1.5px"></span><span style="width:2.5px"></span>
+            </div>
+            <span class="barcode-zoom-lbl">点此放大</span>
+          </div>
+        </button>
+        <div class="fc-foot">
+          <div><span class="holder-name">${cur.memberName}</span><span class="holder-phone">${cur.phoneMasked}</span></div>
+          <span class="holder-stat">已用 ${cur.totalConsumed} 次 · 累计 ${cur.totalPurchased} 次</span>
+        </div>
+      </div>
+      <div class="benefit-strip">
+        <span>一人一卡</span><span class="sep">·</span>
+        <span>初始十次</span><span class="sep">·</span>
+        <span>续费累加</span><span class="sep">·</span>
+        <span>余次不清零</span>
+      </div>
+      <div class="sec-row">
+        <span>个人服务记录</span>
+        <span style="display:flex;gap:10px;align-items:center">
+          <span style="font-weight:400;color:#646973">共 ${allMemberLogs.length} 条</span>
+          ${allMemberLogs.length > 5 ? `<button type="button" class="sec-link" id="btnToggleClientLogs">${showAllClientLogs ? "收起" : "展开全部"}</button>` : ""}
+        </span>
+      </div>
+      <div class="surface">
+        ${
+          cLogs.length === 0
+            ? '<div style="text-align:center;padding:14px 0;font-size:13px;color:#646973">暂无服务记录</div>'
+            : cLogs
+                .map(
+                  (l, idx) => `
+          <div class="rec-row">
+            <div class="rec-left">
+              <div class="rec-title-line">
+                <span class="rec-title ${l.revoked ? "revoked" : ""}">${cleanTitle(l)}</span>
+                ${l.revoked ? '<span class="revoked-pill">已撤销</span>' : ""}
+              </div>
+              <div class="rec-time">${fmtTime(l.createdAt, idx, l.opId)}</div>
+            </div>
+            <div class="rec-right">
+              <div class="rec-delta ${l.delta > 0 ? "plus" : "minus"}">${l.delta > 0 ? "+" + l.delta : l.delta} 次</div>
+              <div class="rec-bal">余 ${l.balanceAfter} 次</div>
+            </div>
+          </div>`
+                )
+                .join("")
+        }
+      </div>
+      <div class="client-foot-note">到店出示专属会员码核销 · 余额不清零</div>`;
+
+    document.getElementById("btnOpenCodeModal").addEventListener("click", () => {
+      showCodeModal = true;
+      render();
+    });
+    const toggleBtn = document.getElementById("btnToggleClientLogs");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        showAllClientLogs = !showAllClientLogs;
+        render();
+      });
+    }
+
+    mask.classList.toggle("open", showCodeModal);
+    if (showCodeModal) {
+      document.getElementById("codeModalBody").innerHTML = `
+        <div class="cm-title">专属会员码</div>
+        <div class="cm-sub">${cur.memberName} · 当前剩余 ${cur.balance} 次</div>
+        <div class="cm-barcode" aria-hidden="true">
+          <span style="width:4px"></span><span style="width:2px"></span><span style="width:6px"></span>
+          <span style="width:2px"></span><span style="width:4px"></span><span style="width:2px"></span>
+          <span style="width:6px"></span><span style="width:4px"></span><span style="width:2px"></span>
+          <span style="width:4px"></span><span style="width:6px"></span><span style="width:2px"></span>
+          <span style="width:4px"></span><span style="width:2px"></span><span style="width:6px"></span>
+        </div>
+        <div class="cm-code">${cur.memberCode}</div>
+        <div class="cm-note">说明：上方条码仅为原型示意，真实扫码能力尚未接入；到店核销请向主理人出示或报出 8 位数字会员码。</div>
+        <button type="button" class="cm-close" id="btnCloseCodeModal">关闭</button>`;
+      document.getElementById("btnCloseCodeModal").addEventListener("click", () => {
+        showCodeModal = false;
+        render();
+      });
+    }
+  }
+
+  function renderAdmin() {
+    const guardEl = document.getElementById("adminAuthGuard");
+    const bodyEl = document.getElementById("adminBody");
+
+    try {
+      store.assertOwnerAccess(activeAdminActor);
+    } catch (err) {
+      bodyEl.style.display = "none";
+      guardEl.innerHTML = `
+        <div class="surface state-card err">
+          <h3>无权访问店务管理</h3>
+          <p>${err.message}</p>
+          <button type="button" class="state-retry" id="btnRestoreOwner">切回店长身份</button>
+        </div>`;
+      document.getElementById("btnRestoreOwner").addEventListener("click", () => {
+        activeAdminActor = ownerActor;
+        render();
+      });
+      return;
+    }
+
+    guardEl.innerHTML = "";
+    bodyEl.style.display = "block";
+
+    const cards = store.listCards(activeAdminActor);
+    if (adminMemberId && !cards.find((c) => c.memberId === adminMemberId)) {
+      adminMemberId = "";
+      clearPendingConfirms();
+    }
+
+    const sum = store.getSummary(activeAdminActor);
+    document.getElementById("topSummaryText").innerHTML =
+      `持卡 <b>${sum.memberCount}</b> 人 · 总余 <b>${sum.totalRemainingSessions}</b> 次`;
+
+    document.getElementById("btnClearSearch").classList.toggle("show", Boolean(query));
+
+    const searchRes = store.searchMembers(query, activeAdminActor);
+    const filtered = searchRes.matches.filter((c) => !(onlyLow && c.balance > LOW_BALANCE_THRESHOLD));
+
+    const selCard = adminMemberId ? store.getMemberCardView(adminMemberId, activeAdminActor) : null;
+
+    // 校验确认态绑定的会员与版本号，不一致则清除要求重新确认
+    if (
+      pendingConfirmConsume &&
+      (!selCard || selCard.memberId !== pendingConsumeMemberId || selCard.version !== pendingConsumeVersion)
+    ) {
+      pendingConfirmConsume = false;
+      pendingConsumeOpId = "";
+      pendingConsumeMemberId = "";
+      pendingConsumeVersion = null;
+    }
+    if (
+      pendingConfirmRenew &&
+      (!selCard || selCard.memberId !== pendingRenewMemberId || selCard.version !== pendingRenewVersion)
+    ) {
+      pendingConfirmRenew = false;
+      pendingRenewOpId = "";
+      pendingRenewMemberId = "";
+      pendingRenewVersion = null;
+    }
+    if (pendingRevokeOpId) {
+      const rCard = cards.find((c) => c.memberId === pendingRevokeMemberId);
+      if (!rCard || rCard.version !== pendingRevokeVersion) {
+        pendingRevokeOpId = "";
+        pendingRevokeActionOpId = "";
+        pendingRevokeMemberId = "";
+        pendingRevokeType = "";
+        pendingRevokeVersion = null;
+      }
+    }
+
+    if (selCard) {
+      const zero = selCard.balance < 1;
+      const low = !zero && selCard.balance <= LOW_BALANCE_THRESHOLD;
+      const pillHtml = zero
+        ? '<span class="fp-pill risk">余 0 需续费</span>'
+        : low
+          ? '<span class="fp-pill low">低余次</span>'
+          : "";
+
+      let actionHtml = "";
+      if (pendingConfirmConsume) {
+        actionHtml = `<div class="confirm-inline">
+          <div class="confirm-inline-title">确认服务核销 (-1 次)</div>
+          <p>会员：${selCard.memberName}（${selCard.memberCode} · ${selCard.phoneMasked}）</p>
+          <div class="confirm-inline-calc">当前 ${selCard.balance} 次 － 扣减 1 次 ＝ 预计 ${selCard.balance - 1} 次</div>
+          <div class="confirm-inline-btns">
+            <button class="btn-c-no" id="btnCancelDeduct" ${submitting ? "disabled" : ""}>取消</button>
+            <button class="btn-c-yes" id="btnConfirmDeduct" ${submitting ? "disabled" : ""}>${submitting ? "核销中…" : "确认核销 (-1次)"}</button>
+          </div>
+        </div>`;
+      } else if (pendingConfirmRenew) {
+        actionHtml = `<div class="confirm-inline renew-mode">
+          <div class="confirm-inline-title">确认次卡续费 (+${RENEW_SESSIONS} 次)</div>
+          <p>会员：${selCard.memberName}（${selCard.memberCode} · ${selCard.phoneMasked}）</p>
+          <div class="confirm-inline-calc">当前 ${selCard.balance} 次 ＋ 增加 ${RENEW_SESSIONS} 次 ＝ 预计 ${selCard.balance + RENEW_SESSIONS} 次</div>
+          <div class="confirm-inline-btns">
+            <button class="btn-c-no" id="btnCancelRenew" ${submitting ? "disabled" : ""}>取消</button>
+            <button class="btn-c-renew" id="btnConfirmRenew" ${submitting ? "disabled" : ""}>${submitting ? "续费中…" : "确认续费 (+10次)"}</button>
+          </div>
+        </div>`;
+      } else {
+        actionHtml = `<div class="fp-actions">
+          <button class="btn-deduct" id="btnRequestDeduct" ${zero || submitting ? "disabled" : ""}>${zero ? "余 0 次 · 不可扣减" : "核销扣 1 次"}</button>
+          <button class="btn-renew" id="btnRequestRenew" ${submitting ? "disabled" : ""}>续费 +10 次</button>
+        </div>`;
+      }
+
+      document.getElementById("adminFocus").innerHTML = `
+        <div class="focus-panel">
+          <div class="fp-compact-row">
+            <div class="fp-id-col">
+              <div class="fp-id-group">
+                <span class="fp-name">${selCard.memberName}</span>
+                <span class="fp-code">${selCard.memberCode}</span>
+                ${pillHtml}
+              </div>
+              <div class="fp-sub-line">
+                <span>${selCard.phoneMasked} · 已用 ${selCard.totalConsumed} / 累计 ${selCard.totalPurchased} 次</span>
+                <button type="button" class="fp-clear-btn" id="btnClearSelected">取消选中</button>
+              </div>
+            </div>
+            <div class="fp-bal">
+              <span class="fp-bal-num ${zero ? "risk" : ""}">${selCard.balance}</span>
+              <span class="fp-bal-unit">次</span>
+            </div>
+          </div>
+          ${actionHtml}
+        </div>`;
+
+      document.getElementById("btnClearSelected").addEventListener("click", () => {
+        adminMemberId = "";
+        showAllMemberLogs = false;
+        clearPendingConfirms();
+        render();
+      });
+
+      if (pendingConfirmConsume) {
+        document.getElementById("btnCancelDeduct").addEventListener("click", () => {
+          pendingConfirmConsume = false;
+          pendingConsumeOpId = "";
+          pendingConsumeMemberId = "";
+          pendingConsumeVersion = null;
+          setFeedback("已取消核销，未产生扣减", false);
+          render();
+        });
+        document.getElementById("btnConfirmDeduct").addEventListener("click", () => {
+          if (submitting) return;
+          const latest = store.getMemberCardView(selCard.memberId, activeAdminActor);
+          if (!latest || latest.memberId !== pendingConsumeMemberId || latest.version !== pendingConsumeVersion) {
+            clearPendingConfirms();
+            setFeedback("会员或卡次数据已变化，请重新确认后再核销", true);
+            render();
+            return;
+          }
+          submitting = true;
+          try {
+            const r = store.consume({
+              memberId: latest.memberId,
+              opId: pendingConsumeOpId || genOpId("核销", latest.memberId),
+              expectedVersion: pendingConsumeVersion,
+              operator: "主理人",
+              note: "到店美发服务核销 1 次",
+              actor: activeAdminActor,
+            });
+            clearPendingConfirms();
+            setFeedback(`核销成功：${latest.memberName} 扣 1 次（${r.log.balanceBefore} → ${r.card.balance} 次）`, false);
+          } catch (err) {
+            clearPendingConfirms();
+            setFeedback(err.message, true);
+          } finally {
+            submitting = false;
+          }
+          render();
+        });
+      } else if (pendingConfirmRenew) {
+        document.getElementById("btnCancelRenew").addEventListener("click", () => {
+          pendingConfirmRenew = false;
+          pendingRenewOpId = "";
+          pendingRenewMemberId = "";
+          pendingRenewVersion = null;
+          setFeedback("已取消续费，未产生任何扣加变动", false);
+          render();
+        });
+        document.getElementById("btnConfirmRenew").addEventListener("click", () => {
+          if (submitting) return;
+          const latest = store.getMemberCardView(selCard.memberId, activeAdminActor);
+          if (!latest || latest.memberId !== pendingRenewMemberId || latest.version !== pendingRenewVersion) {
+            clearPendingConfirms();
+            setFeedback("会员或卡次数据已变化，请重新确认后再续费", true);
+            render();
+            return;
+          }
+          submitting = true;
+          try {
+            const r = store.renew({
+              memberId: latest.memberId,
+              opId: pendingRenewOpId || genOpId("续费", latest.memberId),
+              expectedVersion: pendingRenewVersion,
+              operator: "主理人",
+              note: "次卡续费累加 10 次",
+              actor: activeAdminActor,
+            });
+            clearPendingConfirms();
+            setFeedback(`续费成功：${latest.memberName} 累加 +${RENEW_SESSIONS} 次（${r.log.balanceBefore} → ${r.card.balance} 次）`, false);
+          } catch (err) {
+            clearPendingConfirms();
+            setFeedback(err.message, true);
+          } finally {
+            submitting = false;
+          }
+          render();
+        });
+      } else {
+        document.getElementById("btnRequestDeduct").addEventListener("click", () => {
+          if (selCard.balance < 1 || submitting) return;
+          clearPendingConfirms();
+          pendingConfirmConsume = true;
+          pendingConsumeOpId = genOpId("核销", selCard.memberId);
+          pendingConsumeMemberId = selCard.memberId;
+          pendingConsumeVersion = selCard.version;
+          render();
+        });
+        document.getElementById("btnRequestRenew").addEventListener("click", () => {
+          if (submitting) return;
+          clearPendingConfirms();
+          pendingConfirmRenew = true;
+          pendingRenewOpId = genOpId("续费", selCard.memberId);
+          pendingRenewMemberId = selCard.memberId;
+          pendingRenewVersion = selCard.version;
+          render();
+        });
+      }
+
+      // 选中会员后：默认直接展示且仅展示该会员的个人操作流水（时间倒序）
+      const mLogsAll = store.listLogs(selCard.memberId, activeAdminActor);
+      const mLogs = showAllMemberLogs ? mLogsAll : mLogsAll.slice(0, 6);
+      document.getElementById("memberPersonalLogs").innerHTML = `
+        <div class="surface member-logs-wrap">
+          <div class="drawer-head">
+            <span class="drawer-h">${selCard.memberName} · 个人操作流水（${mLogsAll.length}）</span>
+            <div class="drawer-actions-top">
+              <button type="button" class="sec-link" id="btnMemberLogTech">${showTech ? "收起单号" : "单号"}</button>
+              ${mLogsAll.length > 6 ? `<button type="button" class="sec-link" id="btnToggleMemberLogs">${showAllMemberLogs ? "收起" : "展开全部"}</button>` : ""}
+            </div>
+          </div>
+          <div id="memberPersonalLogsList">${renderLogItemsHtml(mLogs, false)}</div>
+        </div>`;
+
+      document.getElementById("btnMemberLogTech").addEventListener("click", () => {
+        showTech = !showTech;
+        render();
+      });
+      const toggleMLogs = document.getElementById("btnToggleMemberLogs");
+      if (toggleMLogs) {
+        toggleMLogs.addEventListener("click", () => {
+          showAllMemberLogs = !showAllMemberLogs;
+          render();
+        });
+      }
+    } else {
+      document.getElementById("adminFocus").innerHTML = `
+        <div class="focus-empty">
+          <div class="fe-title">请先查找或点选会员</div>
+          <div class="fe-sub">核销与续费均需二次确认 · 0 次禁扣</div>
+        </div>`;
+      document.getElementById("memberPersonalLogs").innerHTML = "";
+    }
+
+    const fbEl = document.getElementById("adminFeedback");
+    fbEl.textContent = feedbackMsg;
+    fbEl.className = "fb-bar" + (feedbackMsg ? " show" : "") + (feedbackErr ? " err" : "");
+
+    document.getElementById("adminListLabel").textContent = `会员列表（${filtered.length}）`;
+    const lowBtn = document.getElementById("btnLowFilter");
+    lowBtn.textContent = onlyLow
+      ? "查看全部"
+      : `需续费(≤${sum.lowBalanceThreshold}次) · ${sum.lowBalanceCount}`;
+    lowBtn.classList.toggle("on", onlyLow);
+
+    document.getElementById("adminPickList").innerHTML =
+      filtered.length === 0
+        ? '<div style="text-align:center;padding:14px 0;font-size:13px;color:#646973">暂无匹配会员</div>'
+        : filtered
+            .map(
+              (c) => `
+            <div class="pick-row ${c.memberId === adminMemberId ? "active" : ""}" data-pick="${c.memberId}">
+              <div>
+                <div class="pick-name">${c.memberName}</div>
+                <div class="pick-sub">${c.memberCode} · ${c.phoneMasked}</div>
+              </div>
+              <div class="pick-right">
+                <span class="pick-bal ${c.balance === 0 ? "risk" : c.balance <= LOW_BALANCE_THRESHOLD ? "low" : ""}">${c.balance} 次</span>
+                ${c.memberId === adminMemberId ? '<span class="pick-tag">已选</span>' : ""}
+              </div>
+            </div>`
+            )
+            .join("");
+
+    document.getElementById("entryLogsDesc").textContent = `共 ${sum.totalLogCount} 条 · 会员/日期/类型`;
+    document.getElementById("btnEntryLogs").classList.toggle("on", activePanel === "logs");
+    document.getElementById("btnEntryPrivate").classList.toggle("on", activePanel === "private");
+
+    document.getElementById("createDrawer").classList.toggle("open", activePanel === "create");
+    document.getElementById("logsDrawer").classList.toggle("open", activePanel === "logs");
+    document.getElementById("privateDrawer").classList.toggle("open", activePanel === "private");
+
+    if (activePanel === "logs") {
+      const mSel = document.getElementById("logFilterMember");
+      mSel.innerHTML =
+        '<option value="">全部会员</option>' +
+        cards
+          .map(
+            (c) =>
+              `<option value="${c.memberId}" ${c.memberId === logFilterMember ? "selected" : ""}>${c.memberName}（${c.memberCode}）</option>`
+          )
+          .join("");
+      document.getElementById("logFilterAction").value = logFilterAction;
+      document.getElementById("logFilterDateRange").value = logFilterDate ? "" : logFilterDateRange;
+      document.getElementById("logFilterDate").value = logFilterDate;
+
+      const aLogs = store
+        .queryLogs(
+          {
+            memberId: logFilterMember,
+            action: logFilterAction,
+            dateRange: logFilterDate ? "" : logFilterDateRange,
+            date: logFilterDate,
+          },
+          activeAdminActor
+        )
+        .slice(0, 50);
+
+      const mLabel = logFilterMember
+        ? (cards.find((c) => c.memberId === logFilterMember)?.memberName || logFilterMember)
+        : "全部会员";
+      const actMap = { "": "全部类型", CREATE: "首次开卡", CONSUME: "服务核销", RENEW: "次卡续费", REVOKE: "误扣撤销", REVOKE_RENEW: "误续费撤销" };
+      const dLabel = logFilterDate || (logFilterDateRange === "today" ? "今天" : logFilterDateRange === "7d" ? "近 7 天" : "全部日期");
+      const hasFilters = Boolean(logFilterMember || logFilterAction || logFilterDateRange || logFilterDate);
+
+      document.getElementById("logFilterStatus").innerHTML = `
+        <span>筛选：${mLabel} · ${actMap[logFilterAction] || "全部类型"} · ${dLabel}（${aLogs.length} 条）</span>
+        ${hasFilters ? '<button type="button" class="sec-link" id="btnResetLogFilters">重置</button>' : ""}`;
+
+      const resetBtn = document.getElementById("btnResetLogFilters");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          logFilterMember = "";
+          logFilterAction = "";
+          logFilterDateRange = "";
+          logFilterDate = "";
+          render();
+        });
+      }
+
+      document.getElementById("adminLogs").innerHTML = renderLogItemsHtml(aLogs, true);
+    }
+
+    if (activePanel === "private") {
+      document.getElementById("privateContent").innerHTML = `
+        <div class="private-kpi">
+          <div><div class="pk-num">${sum.memberCount}</div><div class="pk-lbl">持卡会员</div></div>
+          <div><div class="pk-num">${sum.totalRemainingSessions}</div><div class="pk-lbl">总剩余次</div></div>
+          <div><div class="pk-num">${sum.totalConsumedSessions}</div><div class="pk-lbl">累计核销</div></div>
+          <div><div class="pk-num ${sum.lowBalanceCount > 0 ? "risk" : ""}">${sum.lowBalanceCount}</div><div class="pk-lbl">需续费</div></div>
+        </div>
+        <div class="privacy-head">
+          <span>完整名册与隐私号码（店长权限）</span>
+          <button class="sec-link" id="btnTogglePrivacy">${showPrivatePhone ? "隐藏完整号码" : "显示完整号码"}</button>
+        </div>
+        ${cards
+          .map(
+            (c) => `
+          <div class="private-row">
+            <div><b>${c.memberName}</b><span class="private-code">${c.memberCode}</span></div>
+            <span>${showPrivatePhone ? c.phonePrivate || "未留号码" : c.phoneMasked}</span>
+          </div>`
+          )
+          .join("")}
+        <div class="private-boundary">功能边界：当前为本地浏览器存储模拟同步（同机刷新持久，非跨设备服务端同步），全部为虚构数据，不做散客收银；真实微信登录、扫码与服务端鉴权存储尚未接入。</div>`;
+
+      document.getElementById("btnTogglePrivacy").addEventListener("click", () => {
+        showPrivatePhone = !showPrivatePhone;
+        render();
+      });
+    }
+
+    document.getElementById("adminWrap").classList.toggle("show-tech", showTech);
+    document.getElementById("btnToggleTech").textContent = showTech ? "收起单号" : "查看单号";
+  }
+
+  function handleRevokeContainerClick(e) {
+    const ask = e.target.closest("[data-revoke-ask]");
+    if (ask) {
+      const targetOpId = ask.dataset.revokeAsk;
+      const mid = ask.dataset.revokeMid;
+      const act = ask.dataset.revokeAct;
+      const card = store.getMemberCardView(mid, activeAdminActor);
+      if (!card) return;
+      clearPendingConfirms();
+      pendingRevokeOpId = targetOpId;
+      pendingRevokeActionOpId = genOpId(act === "RENEW" ? "撤续" : "撤销", targetOpId);
+      pendingRevokeMemberId = mid;
+      pendingRevokeType = act;
+      pendingRevokeVersion = card.version;
+      render();
+      return;
+    }
+    if (e.target.closest("[data-revoke-no]")) {
+      pendingRevokeOpId = "";
+      pendingRevokeActionOpId = "";
+      pendingRevokeMemberId = "";
+      pendingRevokeType = "";
+      pendingRevokeVersion = null;
+      render();
+      return;
+    }
+    const ok = e.target.closest("[data-revoke-ok]");
+    if (ok && !submitting) {
+      const targetOpId = ok.dataset.revokeOk;
+      const mid = ok.dataset.revokeMid;
+      const act = ok.dataset.revokeAct || pendingRevokeType;
+      const latest = store.getMemberCardView(mid, activeAdminActor);
+      if (!latest || latest.version !== pendingRevokeVersion || targetOpId !== pendingRevokeOpId) {
+        clearPendingConfirms();
+        setFeedback("会员卡次数据已变化，请重新确认撤销", true);
+        render();
+        return;
+      }
+      submitting = true;
+      try {
+        if (act === "RENEW") {
+          const r = store.revokeRenew({
+            memberId: mid,
+            targetOpId,
+            opId: pendingRevokeActionOpId || genOpId("撤续", targetOpId),
+            expectedVersion: pendingRevokeVersion,
+            operator: "主理人",
+            reason: "误续费撤销扣回 10 次",
+            actor: activeAdminActor,
+          });
+          clearPendingConfirms();
+          setFeedback(`已撤销 ${r.card.memberName} 的误续费记录，扣回 ${RENEW_SESSIONS} 次（${r.log.balanceBefore} → ${r.card.balance} 次）`, false);
+        } else {
+          const r = store.revokeConsume({
+            memberId: mid,
+            targetOpId,
+            opId: pendingRevokeActionOpId || genOpId("撤销", targetOpId),
+            expectedVersion: pendingRevokeVersion,
+            operator: "主理人",
+            reason: "误扣核销撤销退回 1 次",
+            actor: activeAdminActor,
+          });
+          clearPendingConfirms();
+          setFeedback(`已撤销 ${r.card.memberName} 的误扣记录，退回 1 次（${r.log.balanceBefore} → ${r.card.balance} 次）`, false);
+        }
+      } catch (err) {
+        clearPendingConfirms();
+        setFeedback(err.message, true);
+      } finally {
+        submitting = false;
+      }
+      render();
+    }
+  }
+
+  function notifyEmbedHeight() {
+    if (!isEmbed || window.parent === window) return;
+    try {
+      const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, 680);
+      window.parent.postMessage({ type: "HAIR_PREVIEW_HEIGHT", view: viewMode, height: h }, "*");
+    } catch (_) {}
+  }
+
+  function render() {
+    const cards = store.listCards(ownerActor);
+    renderClient(cards);
+    renderAdmin();
+    notifyEmbedHeight();
+  }
+
+  if (extStateSel) {
+    extStateSel.addEventListener("change", (e) => {
+      applyPresetState(e.target.value);
+      render();
+    });
+  }
+  const extClientSel = document.getElementById("externalClientSelect");
+  if (extClientSel) {
+    extClientSel.addEventListener("change", (e) => {
+      forceClientEmpty = false;
+      clientMemberId = e.target.value;
+      render();
+    });
+  }
+  const mobClientSel = document.getElementById("mobileClientSelect");
+  if (mobClientSel) {
+    mobClientSel.addEventListener("change", (e) => {
+      if (e.target.value === "__EMPTY__") {
+        forceClientEmpty = true;
+      } else {
+        forceClientEmpty = false;
+        clientMemberId = e.target.value;
+      }
+      showCodeModal = false;
+      showAllClientLogs = false;
+      render();
+    });
+  }
+  const extResetBtn = document.getElementById("extResetDemo");
+  if (extResetBtn) {
+    extResetBtn.addEventListener("click", () => {
+      store.resetAll(ownerActor);
+      store.seedDemoDataIfEmpty();
+      query = "";
+      onlyLow = false;
+      logFilterMember = "";
+      logFilterAction = "";
+      logFilterDateRange = "";
+      logFilterDate = "";
+      document.getElementById("adminSearch").value = "";
+      if (extStateSel) extStateSel.value = "dual";
+      applyPresetState("dual");
+      render();
+    });
+  }
+
+  document.getElementById("codeModalMask").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) {
+      showCodeModal = false;
+      render();
+    }
+  });
+
+  // 搜索输入变化或清空时，立即解除旧操作对象，防止误操作旧会员
+  document.getElementById("adminSearch").addEventListener("input", (e) => {
+    query = e.target.value.trim();
+    adminMemberId = "";
+    showAllMemberLogs = false;
+    clearPendingConfirms();
+    render();
+  });
+  document.getElementById("btnClearSearch").addEventListener("click", () => {
+    query = "";
+    adminMemberId = "";
+    showAllMemberLogs = false;
+    clearPendingConfirms();
+    document.getElementById("adminSearch").value = "";
+    setFeedback("", false);
+    render();
+  });
+  document.getElementById("btnFindMember").addEventListener("click", () => {
+    if (!query) {
+      adminMemberId = "";
+      showAllMemberLogs = false;
+      clearPendingConfirms();
+      setFeedback("请输入会员码、姓名或手机号关键字", true);
+      render();
+      return;
+    }
+    const res = store.searchMembers(query, activeAdminActor);
+    if (res.exact) {
+      adminMemberId = res.exact.memberId;
+      showAllMemberLogs = false;
+      clearPendingConfirms();
+      activePanel = "";
+      setFeedback(`已定位会员：${res.exact.memberName}（${res.exact.memberCode}，余 ${res.exact.balance} 次）`, false);
+    } else if (res.matches.length > 1) {
+      adminMemberId = "";
+      showAllMemberLogs = false;
+      clearPendingConfirms();
+      setFeedback(`匹配到 ${res.matches.length} 位会员（存在歧义），已解除旧选中，请在下方列表点选确认`, false);
+    } else {
+      adminMemberId = "";
+      showAllMemberLogs = false;
+      clearPendingConfirms();
+      setFeedback("未找到匹配会员，已解除旧选中，请核对会员码或姓名", true);
+    }
+    render();
+  });
+
+  document.getElementById("btnLowFilter").addEventListener("click", () => {
+    onlyLow = !onlyLow;
+    render();
+  });
+  document.getElementById("btnToggleCreate").addEventListener("click", () => {
+    activePanel = activePanel === "create" ? "" : "create";
+    clearPendingConfirms();
+    render();
+  });
+  document.getElementById("btnCloseCreate").addEventListener("click", () => {
+    activePanel = "";
+    render();
+  });
+  document.getElementById("btnCancelCreate").addEventListener("click", () => {
+    activePanel = "";
+    render();
+  });
+  document.getElementById("btnConfirmCreate").addEventListener("click", () => {
+    if (submitting) return;
+    const name = document.getElementById("inNewName").value.trim();
+    const phone = document.getElementById("inNewPhone").value.trim();
+    submitting = true;
+    try {
+      const r = store.createCard({
+        memberName: name,
+        phonePrivate: phone,
+        opId: genOpId("办卡", "NEW"),
+        operator: "主理人",
+        actor: activeAdminActor,
+      });
+      document.getElementById("inNewName").value = "";
+      document.getElementById("inNewPhone").value = "";
+      activePanel = "";
+      adminMemberId = r.card.memberId;
+      clientMemberId = r.card.memberId;
+      forceClientEmpty = false;
+      showAllMemberLogs = false;
+      clearPendingConfirms();
+      setFeedback(`已为 ${r.card.memberName} 办理十次卡（会员码 ${r.card.memberCode}）`, false);
+    } catch (err) {
+      setFeedback(err.message, true);
+    } finally {
+      submitting = false;
+    }
+    render();
+  });
+
+  document.getElementById("adminPickList").addEventListener("click", (e) => {
+    const row = e.target.closest("[data-pick]");
+    if (!row) return;
+    adminMemberId = adminMemberId === row.dataset.pick ? "" : row.dataset.pick;
+    showAllMemberLogs = false;
+    clearPendingConfirms();
+    setFeedback("", false);
+    render();
+  });
+
+  document.getElementById("btnEntryLogs").addEventListener("click", () => {
+    activePanel = activePanel === "logs" ? "" : "logs";
+    clearPendingConfirms();
+    render();
+  });
+  document.getElementById("btnEntryPrivate").addEventListener("click", () => {
+    activePanel = activePanel === "private" ? "" : "private";
+    clearPendingConfirms();
+    render();
+  });
+  document.getElementById("btnCloseLogs").addEventListener("click", () => {
+    activePanel = "";
+    clearPendingConfirms();
+    render();
+  });
+  document.getElementById("btnClosePrivate").addEventListener("click", () => {
+    activePanel = "";
+    render();
+  });
+  document.getElementById("btnToggleTech").addEventListener("click", () => {
+    showTech = !showTech;
+    render();
+  });
+
+  document.getElementById("logFilterMember").addEventListener("change", (e) => {
+    logFilterMember = e.target.value;
+    render();
+  });
+  document.getElementById("logFilterAction").addEventListener("change", (e) => {
+    logFilterAction = e.target.value;
+    render();
+  });
+  document.getElementById("logFilterDateRange").addEventListener("change", (e) => {
+    logFilterDateRange = e.target.value;
+    logFilterDate = "";
+    render();
+  });
+  document.getElementById("logFilterDate").addEventListener("change", (e) => {
+    logFilterDate = e.target.value;
+    if (logFilterDate) logFilterDateRange = "";
+    render();
+  });
+
+  document.getElementById("memberPersonalLogs").addEventListener("click", handleRevokeContainerClick);
+  document.getElementById("adminLogs").addEventListener("click", handleRevokeContainerClick);
+
+  // 同机多标签页/切换返回时自动同步最新本地存储状态
+  if (!isEmbed) {
+    window.addEventListener("storage", () => {
+      render();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") render();
+    });
+  }
+
+  render();
+  window.addEventListener("load", notifyEmbedHeight);
+})();
+</script>
+</body>
+</html>
