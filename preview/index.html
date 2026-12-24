@@ -19,8 +19,11 @@
     --cobalt-border: rgba(30, 78, 216, 0.26);
     --risk: #C23B2B;
     --risk-tint: #FDF2F1;
+    --risk-border: rgba(194, 59, 43, 0.34);
     --warn: #A16207;
     --warn-tint: #FEF6E8;
+    --ok: #15803D;
+    --ok-tint: #ECFDF3;
     --line: rgba(20, 20, 22, 0.08);
     --shadow-card: 0 4px 16px rgba(20, 20, 22, 0.045);
     --shadow-hero: 0 10px 24px rgba(20, 20, 22, 0.09);
@@ -117,6 +120,13 @@
     cursor: pointer;
   }
   .ext-btn:hover { background: var(--cobalt-tint); color: var(--cobalt); }
+  .ext-btn.danger {
+    border-color: var(--risk-border);
+    color: var(--risk);
+  }
+  .ext-btn.danger:hover {
+    background: var(--risk-tint);
+  }
 
   /* 双机舞台 */
   .stage {
@@ -154,7 +164,7 @@
   .device-caption .cap-title { font-size: 14px; font-weight: 700; color: var(--ink); }
   .device-caption .cap-sub { font-size: 12px; color: var(--muted); }
 
-  /* 手机外框：双端模式为固定手机壳，单端全屏模式为无框自然可滚动全屏 */
+  /* 手机外框 */
   .phone-shell {
     position: relative;
     width: 390px;
@@ -223,7 +233,7 @@
   }
   body.embed-mode .phone-content {
     overflow: visible;
-    padding: 12px 16px 24px;
+    padding: 12px 16px 18px;
   }
   .safe-bottom {
     height: 18px;
@@ -241,8 +251,8 @@
     background: rgba(20, 20, 22, 0.2);
   }
 
-  /* 全屏交互模式专属：会员端轻量化演示视角切换条（嵌入总览和双端模式隐藏） */
-  .mobile-demo-bar {
+  /* 全屏交互模式专属：会员端切换条 & 老板端轻量顶部角色切换条 */
+  .mobile-demo-bar, .mobile-role-bar {
     display: none;
     align-items: center;
     justify-content: space-between;
@@ -254,7 +264,8 @@
     margin-bottom: 12px;
     box-shadow: var(--shadow-card);
   }
-  body.single-mobile:not(.embed-mode) .mobile-demo-bar {
+  body.single-mobile:not(.embed-mode) .mobile-demo-bar,
+  body.single-mobile:not(.embed-mode) .mobile-role-bar {
     display: flex;
   }
   .mdb-label {
@@ -274,12 +285,32 @@
     color: var(--ink);
     font-family: inherit;
   }
+  .role-bar-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .role-chip {
+    background: var(--cream);
+    border: 1px solid rgba(20, 20, 22, 0.1);
+    color: var(--ink-soft);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .role-chip:hover {
+    border-color: var(--cobalt);
+    color: var(--cobalt);
+  }
 
-  /* 全屏交互模式底部业务导航栏（模拟小程序 TabBar + 总览入口，仅 single-mobile 且非 embed 显示） */
+  /* 会员端全屏底部业务导航栏（仅会员端 single-mobile 且非 embed 显示） */
   .mobile-tabbar {
     display: none;
   }
-  body.single-mobile:not(.embed-mode) .mobile-tabbar {
+  body.single-mobile.client-single:not(.embed-mode) .mobile-tabbar {
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
@@ -321,6 +352,104 @@
   }
   .mtab-item.active .mtab-sub {
     color: var(--cobalt);
+  }
+
+  /* 老板端多页面底部小程序 TabBar（工作台 / 会员管理 / 流水账单 / 门店统计） */
+  .admin-tabbar {
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(20, 20, 22, 0.09);
+    padding: 6px 8px 6px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    z-index: 26;
+  }
+  body.single-mobile.admin-single:not(.embed-mode) .admin-tabbar {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    width: 100%;
+    max-width: 480px;
+    padding: 7px 10px calc(9px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -6px 20px rgba(20, 20, 22, 0.06);
+  }
+  .admin-tabbar.hidden {
+    display: none !important;
+  }
+  .atab-btn {
+    position: relative;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 12px;
+    padding: 6px 4px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    transition: background .18s ease, color .18s ease, transform .1s ease;
+  }
+  .atab-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .atab-btn:hover {
+    background: rgba(20, 20, 22, 0.04);
+    color: var(--ink);
+  }
+  .atab-btn.active {
+    background: var(--cobalt-tint);
+    color: var(--cobalt);
+  }
+  .atab-btn.active::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    width: 18px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--cobalt);
+  }
+  .atab-badge {
+    position: absolute;
+    top: 3px;
+    right: 10px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--risk);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  /* 老板端 Tab 页面容器和平滑切换动效 */
+  .admin-tab-page {
+    display: none;
+  }
+  .admin-tab-page.active {
+    display: block;
+    animation: tabFadeIn .18s ease;
+  }
+  @keyframes tabFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   /* 通用组件 */
@@ -536,8 +665,8 @@
   .rec-bal { font-size: 11px; color: var(--subtle); margin-top: 2px; }
   .client-foot-note { text-align: center; font-size: 12px; color: var(--subtle); margin-top: 16px; }
 
-  /* 会员码放大弹窗 */
-  .code-modal-mask {
+  /* 弹窗（会员码放大 & 重置演示数据二次确认） */
+  .code-modal-mask, .confirm-modal-mask {
     display: none;
     position: absolute;
     inset: 0;
@@ -547,11 +676,15 @@
     padding: 24px;
     z-index: 40;
   }
+  .confirm-modal-mask {
+    position: fixed;
+    z-index: 60;
+  }
   body.single-mobile:not(.embed-mode) .code-modal-mask {
     position: fixed;
   }
-  .code-modal-mask.open { display: flex; }
-  .code-modal-card {
+  .code-modal-mask.open, .confirm-modal-mask.open { display: flex; }
+  .code-modal-card, .confirm-modal-card {
     width: 100%;
     max-width: 360px;
     background: #FFFFFF;
@@ -594,8 +727,30 @@
     font-size: 14px;
     font-weight: 600;
   }
+  .reset-modal-btns {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .btn-modal-cancel {
+    background: var(--cream);
+    color: var(--ink-soft);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .btn-modal-danger {
+    background: var(--risk);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
 
-  /* 老板管理端（锁定 V4 视觉基线 + 续费确认/误续费撤销/个人流水隔离） */
+  /* 老板管理端 */
   .admin-utility {
     display: flex;
     justify-content: space-between;
@@ -627,8 +782,13 @@
     font-size: 13px;
     color: var(--ink);
     outline: none;
+    font-family: inherit;
   }
   .search-input:focus { border-color: var(--cobalt); }
+  .search-input.input-error {
+    border-color: var(--risk);
+    background: #FFFBFB;
+  }
   .btn-clear-q {
     display: none;
     position: absolute;
@@ -650,6 +810,57 @@
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
+  }
+
+  /* 新客办卡表单与紧邻校验提示 */
+  .create-card-box {
+    margin-bottom: 12px;
+  }
+  .form-field {
+    margin-bottom: 10px;
+  }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  .form-label .req {
+    color: var(--risk);
+    margin-left: 2px;
+  }
+  .field-error {
+    display: none;
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--risk);
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  .field-error.show {
+    display: block;
+  }
+  .form-alert {
+    display: none;
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 12px;
+    line-height: 1.45;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  .form-alert.err.show {
+    display: block;
+    background: var(--risk-tint);
+    border: 1px solid var(--risk-border);
+    color: var(--risk);
+  }
+  .form-alert.ok.show {
+    display: block;
+    background: var(--ok-tint);
+    border: 1px solid rgba(21, 128, 61, 0.25);
+    color: var(--ok);
   }
 
   .focus-panel {
@@ -755,6 +966,7 @@
     justify-content: space-between;
     align-items: center;
     margin: 4px 0 8px;
+    gap: 8px;
   }
   .list-title { font-size: 13px; font-weight: 600; color: var(--muted); }
   .filter-chip {
@@ -781,32 +993,26 @@
     border-radius: 12px;
     border-left: 3px solid transparent;
     cursor: pointer;
+    gap: 8px;
   }
   .pick-row.active { background: var(--cobalt-tint); border-left-color: var(--cobalt); }
   .pick-name { font-size: 14px; font-weight: 600; color: var(--ink); }
   .pick-sub { font-size: 12px; color: var(--subtle); margin-top: 2px; }
-  .pick-right { display: flex; align-items: center; gap: 8px; }
+  .pick-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .pick-bal { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .pick-bal.low { color: var(--warn); }
   .pick-bal.risk { color: var(--risk); }
   .pick-tag { font-size: 11px; font-weight: 600; color: var(--cobalt); background: #FFFFFF; padding: 2px 8px; border-radius: 999px; }
-
-  .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  .entry-card {
-    background: var(--paper);
-    border: 1px solid rgba(20, 20, 22, 0.08);
-    border-radius: 14px;
-    padding: 11px 12px;
-    text-align: left;
-    box-shadow: var(--shadow-card);
+  .pick-go-btn {
+    background: var(--cobalt-tint);
+    color: var(--cobalt);
+    border: 1px solid var(--cobalt-border);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 600;
   }
-  .entry-card.on { border-color: var(--cobalt); background: var(--cobalt-tint); }
-  .entry-name { font-size: 13px; font-weight: 600; color: var(--ink); display: block; }
-  .entry-desc { font-size: 11px; color: var(--subtle); display: block; margin-top: 3px; }
 
-  /* 按需展开面板 */
-  .drawer-panel { display: none; margin-bottom: 12px; }
-  .drawer-panel.open { display: block; }
   .drawer-head {
     display: flex;
     justify-content: space-between;
@@ -819,7 +1025,6 @@
   .sec-link { font-size: 12px; color: var(--cobalt); font-weight: 600; background: none; padding: 0; }
   .sec-close { font-size: 12px; color: var(--subtle); background: none; padding: 0; }
 
-  .drawer-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
   .drawer-btns { display: flex; gap: 8px; }
   .btn-soft { flex: 1; background: var(--cream); color: var(--muted); border-radius: 10px; padding: 9px; font-size: 12px; font-weight: 600; }
   .btn-cobalt { flex: 2; background: var(--cobalt); color: #FFFFFF; border-radius: 10px; padding: 9px; font-size: 12px; font-weight: 600; }
@@ -916,6 +1121,7 @@
     padding: 8px 0;
     border-bottom: 1px solid var(--line);
     font-size: 13px;
+    gap: 8px;
   }
   .private-row:last-of-type { border-bottom: none; }
   .private-code { font-size: 12px; color: var(--subtle); margin-left: 6px; }
@@ -928,6 +1134,33 @@
     padding: 8px 10px;
     line-height: 1.45;
   }
+  .stats-section {
+    margin-bottom: 12px;
+  }
+  .reset-demo-box {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .reset-demo-desc {
+    font-size: 11px;
+    color: var(--subtle);
+    line-height: 1.45;
+  }
+  .btn-reset-demo {
+    flex-shrink: 0;
+    background: var(--risk-tint);
+    color: var(--risk);
+    border: 1px solid var(--risk-border);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
 
   @media (max-width: 880px) {
     .stage { grid-template-columns: 390px; }
@@ -937,9 +1170,9 @@
 <body>
   <header class="showcase-head">
     <div>
-      <div class="sh-kicker">美发工作室 · V4 视觉基线 · 全屏完整交互版</div>
+      <div class="sh-kicker">美发工作室 · V4 视觉基线 · 多页面底部导航与本地持久化版</div>
       <h1>美发工作室次卡会员系统 · 双端交互预览</h1>
-      <p>保留 V4 视觉与既有本地体验数据｜续费+10 二次确认 · 误续费撤销 · 个人流水隔离 · 全部流水筛选 · 三入口直达</p>
+      <p>老板端 4-Tab 小程序底部导航 · 新客办卡内联校验与防重 · 全端共享 localStorage 本地持久化 · 重置演示数据二次确认</p>
     </div>
     <div class="spec-bar">
       <a class="nav-link-chip primary" href="./client.html">会员端全屏版</a>
@@ -951,18 +1184,18 @@
         <option value="client-low">状态：会员端低余次提醒</option>
         <option value="client-zero">状态：会员端余次已用完</option>
         <option value="client-empty">状态：会员端空态（未办卡）</option>
-        <option value="admin-selected">状态：老板端选中会员与个人流水</option>
+        <option value="admin-selected">状态：工作台选中会员与个人流水</option>
         <option value="admin-confirm">状态：核销二次确认</option>
         <option value="admin-renew">状态：续费 +10 二次确认</option>
         <option value="admin-zero">状态：余 0 次禁扣拦截</option>
         <option value="admin-result">状态：操作成功结果反馈</option>
-        <option value="admin-logs">状态：全部流水与多维筛选</option>
-        <option value="admin-private">状态：私密后台与统计</option>
-        <option value="admin-create">状态：新客办卡（防重）</option>
+        <option value="admin-create">状态：会员管理 · 新客办卡（防重）</option>
+        <option value="admin-logs">状态：流水账单 · 多维筛选</option>
+        <option value="admin-private">状态：门店统计 · 私密后台</option>
         <option value="admin-denied">状态：非店长角色拦截</option>
       </select>
       <select id="externalClientSelect" class="preview-switcher" aria-label="外部预览切换示例会员"></select>
-      <button id="extResetDemo" class="ext-btn">恢复示例数据</button>
+      <button id="extResetDemo" class="ext-btn danger">重置演示数据</button>
     </div>
   </header>
 
@@ -971,7 +1204,7 @@
     <div class="device-col" id="colClient">
       <div class="device-caption">
         <span class="cap-title">会员端 · 我的次卡</span>
-        <span class="cap-sub">同机本地存储模拟同步 · 仅见本人记录</span>
+        <span class="cap-sub">共享 localStorage 实时同步 · 仅见本人记录</span>
       </div>
       <section class="phone-shell">
         <div class="wx-nav">
@@ -1006,119 +1239,155 @@
     <div class="device-col" id="colAdmin">
       <div class="device-caption">
         <span class="cap-title">老板端 · 店务次卡管理</span>
-        <span class="cap-sub">核销/续费二次确认 · 个人流水 · 误续费撤销</span>
+        <span class="cap-sub">4-Tab 小程序底部导航 · 工作台 / 会员 / 流水 / 统计</span>
       </div>
       <section class="phone-shell">
         <div class="wx-nav">
-          <span class="wx-nav-title">店务次卡管理</span>
+          <span class="wx-nav-title" id="adminNavTitle">工作台 · 核销</span>
           <div class="wx-capsule"><span>•••</span><span>◎</span></div>
         </div>
         <div class="phone-content" id="adminWrap">
-          <div id="adminAuthGuard"></div>
-          <div id="adminBody">
-            <!-- 顶部精简摘要 + 新客办卡 -->
-            <div class="admin-utility">
-              <span id="topSummaryText" class="summary-inline"></span>
-              <button class="btn-new-chip" id="btnToggleCreate">+ 新客办卡</button>
-            </div>
-
-            <!-- 第一步：搜索 / 查找会员 -->
-            <div class="search-row">
-              <div class="search-wrap">
-                <input id="adminSearch" class="search-input" placeholder="输入会员码、姓名或手机号" />
-                <button type="button" id="btnClearSearch" class="btn-clear-q" aria-label="清空搜索">×</button>
-              </div>
-              <button id="btnFindMember" class="btn-scan">查找会员</button>
-            </div>
-
-            <!-- 按需展开：新客办卡 -->
-            <div id="createDrawer" class="surface drawer-panel">
-              <div class="drawer-head">
-                <span class="drawer-h">新客办卡（一人一卡 · 初始 10 次）</span>
-                <button class="sec-close" id="btnCloseCreate">收起</button>
-              </div>
-              <div class="drawer-inputs">
-                <input id="inNewName" class="search-input" placeholder="会员姓名（必填）" />
-                <input id="inNewPhone" class="search-input" maxlength="11" placeholder="11 位手机号（防重）" />
-              </div>
-              <div class="drawer-btns">
-                <button class="btn-soft" id="btnCancelCreate">取消</button>
-                <button class="btn-cobalt" id="btnConfirmCreate">确认办卡 (+10次)</button>
-              </div>
-            </div>
-
-            <!-- 第二步 & 第三步：当前会员确认 + 核销/续费二次确认 -->
-            <div id="adminFocus"></div>
-            <div id="adminFeedback" class="fb-bar"></div>
-
-            <!-- 选中会员后的个人操作流水（默认仅当前会员，时间倒序，支持误扣/误续费撤销） -->
-            <div id="memberPersonalLogs"></div>
-
-            <!-- 合并续费提醒与筛选的简洁会员列表 -->
-            <div class="list-head">
-              <span id="adminListLabel" class="list-title">会员列表</span>
-              <button id="btnLowFilter" class="filter-chip"></button>
-            </div>
-            <div id="adminPickList" class="surface pick-list"></div>
-
-            <!-- 低频功能唯一入口 -->
-            <div class="entry-grid">
-              <button id="btnEntryLogs" class="entry-card">
-                <span class="entry-name">全部流水与筛选</span>
-                <span id="entryLogsDesc" class="entry-desc">按会员/日期/类型筛选</span>
-              </button>
-              <button id="btnEntryPrivate" class="entry-card">
-                <span class="entry-name">私密后台与统计</span>
-                <span class="entry-desc">店长权限 · 隐私与汇总</span>
-              </button>
-            </div>
-
-            <!-- 按需展开：全部流水（独立管理入口，不堆首页） -->
-            <div id="logsDrawer" class="surface drawer-panel">
-              <div class="drawer-head">
-                <span class="drawer-h">全部操作流水（店长审计）</span>
-                <div class="drawer-actions-top">
-                  <button class="sec-link" id="btnToggleTech">查看单号</button>
-                  <button class="sec-close" id="btnCloseLogs">收起</button>
-                </div>
-              </div>
-              <div class="log-filters">
-                <select id="logFilterMember" class="log-filter-ctrl" aria-label="按会员筛选"></select>
-                <select id="logFilterAction" class="log-filter-ctrl" aria-label="按操作类型筛选">
-                  <option value="">全部类型</option>
-                  <option value="CREATE">首次开卡</option>
-                  <option value="CONSUME">服务核销</option>
-                  <option value="RENEW">次卡续费</option>
-                  <option value="REVOKE">误扣撤销</option>
-                  <option value="REVOKE_RENEW">误续费撤销</option>
-                </select>
-                <select id="logFilterDateRange" class="log-filter-ctrl" aria-label="按时间范围筛选">
-                  <option value="">全部日期</option>
-                  <option value="today">今天</option>
-                  <option value="7d">近 7 天</option>
-                </select>
-                <input id="logFilterDate" type="date" class="log-filter-ctrl" aria-label="按具体日期筛选" />
-              </div>
-              <div id="logFilterStatus" class="filter-status"></div>
-              <div id="adminLogs"></div>
-            </div>
-
-            <!-- 按需展开：私密后台 -->
-            <div id="privateDrawer" class="surface drawer-panel">
-              <div class="drawer-head">
-                <span class="drawer-h">店长私密后台</span>
-                <button class="sec-close" id="btnClosePrivate">收起</button>
-              </div>
-              <div id="privateContent"></div>
+          <!-- 单端全屏模式下老板端顶部轻量端切换条，不遮挡底部 4-Tab -->
+          <div class="mobile-role-bar" id="mobileAdminRoleBar">
+            <span class="mdb-label">体验端</span>
+            <div class="role-bar-links">
+              <a class="role-chip" href="./index.html?view=client">切至会员端</a>
+              <a class="role-chip" href="./overview.html">全页面总览</a>
+              <button type="button" class="role-chip" id="mobileResetDemoBtn" style="color:#C23B2B;border-color:rgba(194,59,43,0.3);">重置数据</button>
             </div>
           </div>
+
+          <div id="adminAuthGuard"></div>
+          <div id="adminBody">
+            <!-- Tab 1：工作台 / 核销 -->
+            <section class="admin-tab-page" id="tabPageWorkbench" data-tab-page="workbench" aria-label="工作台与核销">
+              <div class="admin-utility">
+                <span id="topSummaryText" class="summary-inline"></span>
+                <button type="button" class="btn-new-chip" id="btnGotoCreate">+ 新客办卡</button>
+              </div>
+
+              <div class="search-row">
+                <div class="search-wrap">
+                  <input id="adminSearch" class="search-input" placeholder="输入会员码、姓名或手机号" />
+                  <button type="button" id="btnClearSearch" class="btn-clear-q" aria-label="清空搜索">×</button>
+                </div>
+                <button type="button" id="btnFindMember" class="btn-scan">查找会员</button>
+              </div>
+
+              <div id="adminFocus"></div>
+              <div id="adminFeedback" class="fb-bar"></div>
+              <div id="memberPersonalLogs"></div>
+
+              <div class="list-head">
+                <span id="adminListLabel" class="list-title">快捷点选会员</span>
+                <button type="button" id="btnLowFilter" class="filter-chip"></button>
+              </div>
+              <div id="adminPickList" class="surface pick-list"></div>
+            </section>
+
+            <!-- Tab 2：会员管理（含新客办卡与完整名册） -->
+            <section class="admin-tab-page" id="tabPageMembers" data-tab-page="members" aria-label="会员管理与新客办卡">
+              <div id="createCardPanel" class="surface create-card-box">
+                <div class="drawer-head">
+                  <span class="drawer-h">新客办卡（一人一卡 · 初始 10 次）</span>
+                  <span style="font-size:11px;color:#646973">长期有效</span>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="inNewName">会员姓名<span class="req">*</span></label>
+                  <input id="inNewName" class="search-input" placeholder="请输入会员姓名（必填）" autocomplete="off" />
+                  <div id="errNewName" class="field-error" role="alert"></div>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="inNewPhone">11 位手机号<span class="req">*</span></label>
+                  <input id="inNewPhone" class="search-input" maxlength="11" inputmode="numeric" placeholder="请输入 11 位手机号（一人一卡防重）" autocomplete="off" />
+                  <div id="errNewPhone" class="field-error" role="alert"></div>
+                </div>
+                <div id="createFormError" class="form-alert err" role="alert"></div>
+                <div id="createFormSuccess" class="form-alert ok" role="status"></div>
+                <div class="drawer-btns">
+                  <button type="button" class="btn-soft" id="btnResetCreateForm">清空输入</button>
+                  <button type="button" class="btn-cobalt" id="btnConfirmCreate">确认办卡 (+10次)</button>
+                </div>
+              </div>
+
+              <div class="search-row">
+                <div class="search-wrap">
+                  <input id="membersTabSearch" class="search-input" placeholder="按姓名、会员码或手机号筛选名册" />
+                  <button type="button" id="btnClearMembersSearch" class="btn-clear-q" aria-label="清空名册搜索">×</button>
+                </div>
+              </div>
+              <div class="list-head">
+                <span id="membersTabListLabel" class="list-title">全部会员名册</span>
+                <button type="button" id="btnMembersLowFilter" class="filter-chip"></button>
+              </div>
+              <div id="membersTabList" class="surface pick-list"></div>
+            </section>
+
+            <!-- Tab 3：流水账单（独立审计页面） -->
+            <section class="admin-tab-page" id="tabPageLogs" data-tab-page="logs" aria-label="全部操作流水与多维筛选">
+              <div class="surface">
+                <div class="drawer-head">
+                  <span class="drawer-h">全部操作流水（店长审计）</span>
+                  <div class="drawer-actions-top">
+                    <button type="button" class="sec-link" id="btnToggleTech">查看单号</button>
+                  </div>
+                </div>
+                <div class="log-filters">
+                  <select id="logFilterMember" class="log-filter-ctrl" aria-label="按会员筛选"></select>
+                  <select id="logFilterAction" class="log-filter-ctrl" aria-label="按操作类型筛选">
+                    <option value="">全部类型</option>
+                    <option value="CREATE">首次开卡</option>
+                    <option value="CONSUME">服务核销</option>
+                    <option value="RENEW">次卡续费</option>
+                    <option value="REVOKE">误扣撤销</option>
+                    <option value="REVOKE_RENEW">误续费撤销</option>
+                  </select>
+                  <select id="logFilterDateRange" class="log-filter-ctrl" aria-label="按时间范围筛选">
+                    <option value="">全部日期</option>
+                    <option value="today">今天</option>
+                    <option value="7d">近 7 天</option>
+                  </select>
+                  <input id="logFilterDate" type="date" class="log-filter-ctrl" aria-label="按具体日期筛选" />
+                </div>
+                <div id="logFilterStatus" class="filter-status"></div>
+                <div id="adminLogs"></div>
+              </div>
+            </section>
+
+            <!-- Tab 4：门店统计（汇总指标 + 预警 + 隐私名册 + 重置演示数据） -->
+            <section class="admin-tab-page" id="tabPageStats" data-tab-page="stats" aria-label="门店统计与店长后台">
+              <div id="statsContent"></div>
+            </section>
+          </div>
         </div>
+
+        <!-- 老板端模拟微信小程序底部 TabBar -->
+        <nav class="admin-tabbar" id="adminTabbar" aria-label="老板端底部导航栏">
+          <button type="button" class="atab-btn active" data-admin-tab="workbench" aria-controls="tabPageWorkbench">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M8 20h8M12 18v2M7 9h5M7 13h3"/></svg>
+            <span>工作台</span>
+          </button>
+          <button type="button" class="atab-btn" data-admin-tab="members" aria-controls="tabPageMembers">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M18 8v6M15 11h6"/></svg>
+            <span>会员管理</span>
+          </button>
+          <button type="button" class="atab-btn" data-admin-tab="logs" aria-controls="tabPageLogs">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+            <span>流水账单</span>
+          </button>
+          <button type="button" class="atab-btn" data-admin-tab="stats" aria-controls="tabPageStats">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><rect x="6" y="11" width="3" height="8" rx="1"/><rect x="11" y="7" width="3" height="12" rx="1"/><rect x="16" y="4" width="3" height="15" rx="1"/></svg>
+            <span>门店统计</span>
+            <span class="atab-badge" id="statsLowBadge" style="display:none">0</span>
+          </button>
+        </nav>
+
         <div class="safe-bottom"><span class="safe-pill"></span></div>
       </section>
     </div>
   </main>
 
-  <!-- 全屏交互版底部业务导航（双端桌面模式与总览嵌入模式隐藏） -->
+  <!-- 会员端全屏底部业务导航（仅会员端 single-mobile 且非 embed 显示） -->
   <nav class="mobile-tabbar" id="mobileTabbar" aria-label="业务端与总览切换导航">
     <a class="mtab-item" id="navClientLink" href="./index.html?view=client">
       <span>我的次卡</span>
@@ -1134,11 +1403,26 @@
     </a>
   </nav>
 
+  <!-- 重置演示数据二次确认弹窗 -->
+  <div id="resetConfirmModal" class="confirm-modal-mask" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="confirm-modal-card">
+      <div class="cm-title" id="resetModalTitle">确认重置演示数据？</div>
+      <div class="cm-sub">将清除当前浏览器本地保存的体验记录</div>
+      <div class="cm-note">确认后将清空所有新建会员、核销、续费与撤销记录，并恢复初始 3 位虚构演示会员（林微 7 次、陈舟 1 次、苏念 0 次）。此操作仅影响本地体验数据。</div>
+      <div class="reset-modal-btns">
+        <button type="button" class="btn-modal-cancel" id="btnCancelResetDemo">取消</button>
+        <button type="button" class="btn-modal-danger" id="btnConfirmResetDemo">确认重置</button>
+      </div>
+    </div>
+  </div>
+
 <script src="../core/cardStore.js"></script>
+<script src="./previewController.js"></script>
 <script>
 (function () {
   const params = new URLSearchParams(window.location.search);
   const viewMode = params.get("view") || "dual";
+  const tabParam = params.get("tab") || "";
   const isEmbed = params.get("embed") === "1";
 
   if (viewMode === "overview") {
@@ -1168,36 +1452,67 @@
   }
 
   if (isClientSingle) {
-    document.body.classList.add("single-mobile");
+    document.body.classList.add("single-mobile", "client-single");
     document.getElementById("colAdmin").style.display = "none";
     document.title = "我的次卡 · 美发工作室会员端";
     document.getElementById("navClientLink").classList.add("active");
   } else if (isAdminSingle) {
-    document.body.classList.add("single-mobile");
+    document.body.classList.add("single-mobile", "admin-single");
     document.getElementById("colClient").style.display = "none";
     document.title = "店务次卡管理 · 美发工作室老板端";
     document.getElementById("navAdminLink").classList.add("active");
   }
 
-  const { HairCardStore, createMemoryStorage, LOW_BALANCE_THRESHOLD, RENEW_SESSIONS, ROLES } = window.HairCardCore;
-  // 总览嵌入预览使用独立内存沙箱，绝不修改或清除用户本地 localStorage 体验数据
-  const store = isEmbed
-    ? new HairCardStore({ strictAuth: true, storage: createMemoryStorage() })
-    : new HairCardStore({ strictAuth: true });
-  store.seedDemoDataIfEmpty();
+  const { LOW_BALANCE_THRESHOLD, RENEW_SESSIONS, ROLES } = window.HairCardCore;
+  const {
+    PreviewAppController,
+    UI_STORAGE_KEY,
+    resolveInitialTab,
+    getTabMeta,
+  } = window.HairPreviewController;
+
+  // 会员端、老板端与总览统一读写同一份浏览器 localStorage 持久化数据
+  const controller = new PreviewAppController({
+    viewMode,
+    tabParam,
+  });
+  const store = controller.store;
 
   const ownerActor = { role: ROLES.OWNER, operator: "主理人" };
   let activeAdminActor = ownerActor;
-  let clientMemberId = params.get("member") || "80210001";
+
+  function loadUiPrefs() {
+    try {
+      const raw = localStorage.getItem(UI_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+  function saveUiPrefs(patch) {
+    if (isEmbed) return;
+    try {
+      const next = Object.assign(loadUiPrefs(), patch);
+      localStorage.setItem(UI_STORAGE_KEY, JSON.stringify(next));
+    } catch (_) {}
+  }
+
+  const uiPrefs = loadUiPrefs();
+  let clientMemberId = params.get("member") || uiPrefs.clientMemberId || "80210001";
   let forceClientEmpty = false;
   let showAllClientLogs = false;
   let adminMemberId = "";
   let showAllMemberLogs = false;
   let query = "";
+  let membersQuery = "";
   let onlyLow = false;
-  let activePanel = "";
+  let membersOnlyLow = false;
   let showTech = false;
   let showPrivatePhone = false;
+
+  // 办卡表单内联校验提示状态
+  let createErrors = { name: "", phone: "", form: "" };
+  let createSuccessMsg = "";
 
   // 核销二次确认（绑定会员与版本）
   let pendingConfirmConsume = false;
@@ -1272,16 +1587,43 @@
     feedbackErr = Boolean(isErr);
   }
 
+  function clearCreateFormMessages() {
+    createErrors = { name: "", phone: "", form: "" };
+    createSuccessMsg = "";
+  }
+
+  function switchAdminTab(tabId, opts) {
+    const options = opts || {};
+    controller.switchTab(tabId);
+    if (!options.keepConfirms) {
+      clearPendingConfirms();
+    }
+    const adminWrap = document.getElementById("adminWrap");
+    if (adminWrap && !isEmbed) {
+      adminWrap.scrollTop = 0;
+    }
+    if (isAdminSingle && !isEmbed && typeof window.scrollTo === "function") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    render();
+    if (options.focusCreateName) {
+      const nameInput = document.getElementById("inNewName");
+      if (nameInput) nameInput.focus();
+    }
+  }
+
   function applyPresetState(mode) {
     activeAdminActor = ownerActor;
     forceClientEmpty = false;
     showCodeModal = false;
     adminMemberId = "";
     showAllMemberLogs = false;
-    activePanel = "";
     clearPendingConfirms();
+    clearCreateFormMessages();
     showPrivatePhone = false;
     setFeedback("", false);
+
+    controller.switchTab(resolveInitialTab(mode, tabParam));
 
     if (mode === "client-zoom") {
       clientMemberId = "80210001";
@@ -1321,13 +1663,13 @@
         setFeedback(`操作成功示例：${cur.memberName} 当前剩余 ${cur.balance} 次（个人流水已同步更新）`, false);
       }
     } else if (mode === "admin-logs") {
-      activePanel = "logs";
+      controller.switchTab("logs");
       showTech = true;
     } else if (mode === "admin-private") {
-      activePanel = "private";
+      controller.switchTab("stats");
       showPrivatePhone = true;
     } else if (mode === "admin-create") {
-      activePanel = "create";
+      controller.switchTab("members");
     } else if (mode === "admin-denied") {
       activeAdminActor = { role: ROLES.MEMBER, memberId: "80210001" };
     }
@@ -1355,7 +1697,7 @@
           if (l.action === "RENEW" && card && card.balance < RENEW_SESSIONS) {
             askHtml = `<div class="revoke-confirm-box">
               <div class="revoke-confirm-err">当前仅余 ${card.balance} 次，不足扣回 ${RENEW_SESSIONS} 次，禁止撤销该笔续费</div>
-              <div class="revoke-confirm-row"><button class="revoke-no" data-revoke-no="1">知道了</button></div>
+              <div class="revoke-confirm-row"><button type="button" class="revoke-no" data-revoke-no="1">知道了</button></div>
             </div>`;
           } else {
             const tipText =
@@ -1365,8 +1707,8 @@
             askHtml = `<div class="revoke-confirm-box">
               <div class="revoke-confirm-tip">${tipText}</div>
               <div class="revoke-confirm-row">
-                <button class="revoke-yes" data-revoke-ok="${l.opId}" data-revoke-mid="${l.memberId}" data-revoke-act="${l.action}" ${submitting ? "disabled" : ""}>确认撤销</button>
-                <button class="revoke-no" data-revoke-no="1">取消</button>
+                <button type="button" class="revoke-yes" data-revoke-ok="${l.opId}" data-revoke-mid="${l.memberId}" data-revoke-act="${l.action}" ${submitting ? "disabled" : ""}>确认撤销</button>
+                <button type="button" class="revoke-no" data-revoke-no="1">取消</button>
               </div>
             </div>`;
           }
@@ -1386,7 +1728,7 @@
             <div class="rec-right">
               <div class="rec-delta ${l.delta > 0 ? "plus" : "minus"}">${l.delta > 0 ? "+" + l.delta : l.delta}</div>
               <div class="rec-bal">${l.balanceBefore} → ${l.balanceAfter} 次</div>
-              ${canRevoke && !asking ? `<button class="btn-revoke" data-revoke-ask="${l.opId}" data-revoke-mid="${l.memberId}" data-revoke-act="${l.action}">${canRevokeRenew ? "撤销误续费" : "撤销误扣"}</button>` : ""}
+              ${canRevoke && !asking ? `<button type="button" class="btn-revoke" data-revoke-ask="${l.opId}" data-revoke-mid="${l.memberId}" data-revoke-act="${l.action}">${canRevokeRenew ? "撤销误续费" : "撤销误扣"}</button>` : ""}
               ${l.revoked ? '<span class="btn-revoke-disabled">已撤销</span>' : ""}
             </div>
           </div>`;
@@ -1395,7 +1737,9 @@
   }
 
   function renderClient(cards) {
-    if (!cards.find((c) => c.memberId === clientMemberId) && cards[0]) clientMemberId = cards[0].memberId;
+    if (!cards.find((c) => c.memberId === clientMemberId) && cards[0]) {
+      clientMemberId = cards[0].memberId;
+    }
     const extSel = document.getElementById("externalClientSelect");
     if (extSel) {
       extSel.innerHTML = cards
@@ -1589,14 +1933,42 @@
     }
   }
 
+  function renderCreateFormFeedback() {
+    const nameInput = document.getElementById("inNewName");
+    const phoneInput = document.getElementById("inNewPhone");
+    const errNameEl = document.getElementById("errNewName");
+    const errPhoneEl = document.getElementById("errNewPhone");
+    const errFormEl = document.getElementById("createFormError");
+    const okFormEl = document.getElementById("createFormSuccess");
+
+    nameInput.classList.toggle("input-error", Boolean(createErrors.name));
+    phoneInput.classList.toggle("input-error", Boolean(createErrors.phone));
+
+    errNameEl.textContent = createErrors.name || "";
+    errNameEl.classList.toggle("show", Boolean(createErrors.name));
+
+    errPhoneEl.textContent = createErrors.phone || "";
+    errPhoneEl.classList.toggle("show", Boolean(createErrors.phone));
+
+    errFormEl.textContent = createErrors.form || "";
+    errFormEl.classList.toggle("show", Boolean(createErrors.form));
+
+    okFormEl.textContent = createSuccessMsg || "";
+    okFormEl.classList.toggle("show", Boolean(createSuccessMsg));
+  }
+
   function renderAdmin() {
     const guardEl = document.getElementById("adminAuthGuard");
     const bodyEl = document.getElementById("adminBody");
+    const tabbarEl = document.getElementById("adminTabbar");
+    const navTitleEl = document.getElementById("adminNavTitle");
 
     try {
       store.assertOwnerAccess(activeAdminActor);
     } catch (err) {
       bodyEl.style.display = "none";
+      tabbarEl.classList.add("hidden");
+      navTitleEl.textContent = "店务次卡管理";
       guardEl.innerHTML = `
         <div class="surface state-card err">
           <h3>无权访问店务管理</h3>
@@ -1612,6 +1984,21 @@
 
     guardEl.innerHTML = "";
     bodyEl.style.display = "block";
+    tabbarEl.classList.remove("hidden");
+
+    const activeTab = controller.activeTab;
+    const tabMeta = getTabMeta(activeTab);
+    navTitleEl.textContent = tabMeta.navTitle;
+
+    // 同步底部 Tab 选中态与页面显示状态
+    document.querySelectorAll("#adminTabbar [data-admin-tab]").forEach((btn) => {
+      const isAct = btn.dataset.adminTab === activeTab;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
+    document.querySelectorAll("#adminBody [data-tab-page]").forEach((sec) => {
+      sec.classList.toggle("active", sec.dataset.tabPage === activeTab);
+    });
 
     const cards = store.listCards(activeAdminActor);
     if (adminMemberId && !cards.find((c) => c.memberId === adminMemberId)) {
@@ -1620,6 +2007,13 @@
     }
 
     const sum = store.getSummary(activeAdminActor);
+    const lowBadge = document.getElementById("statsLowBadge");
+    if (lowBadge) {
+      lowBadge.textContent = String(sum.lowBalanceCount);
+      lowBadge.style.display = sum.lowBalanceCount > 0 ? "inline-flex" : "none";
+    }
+
+    // ============ Tab 1：工作台 / 核销 ============
     document.getElementById("topSummaryText").innerHTML =
       `持卡 <b>${sum.memberCount}</b> 人 · 总余 <b>${sum.totalRemainingSessions}</b> 次`;
 
@@ -1627,10 +2021,8 @@
 
     const searchRes = store.searchMembers(query, activeAdminActor);
     const filtered = searchRes.matches.filter((c) => !(onlyLow && c.balance > LOW_BALANCE_THRESHOLD));
-
     const selCard = adminMemberId ? store.getMemberCardView(adminMemberId, activeAdminActor) : null;
 
-    // 校验确认态绑定的会员与版本号，不一致则清除要求重新确认
     if (
       pendingConfirmConsume &&
       (!selCard || selCard.memberId !== pendingConsumeMemberId || selCard.version !== pendingConsumeVersion)
@@ -1676,8 +2068,8 @@
           <p>会员：${selCard.memberName}（${selCard.memberCode} · ${selCard.phoneMasked}）</p>
           <div class="confirm-inline-calc">当前 ${selCard.balance} 次 － 扣减 1 次 ＝ 预计 ${selCard.balance - 1} 次</div>
           <div class="confirm-inline-btns">
-            <button class="btn-c-no" id="btnCancelDeduct" ${submitting ? "disabled" : ""}>取消</button>
-            <button class="btn-c-yes" id="btnConfirmDeduct" ${submitting ? "disabled" : ""}>${submitting ? "核销中…" : "确认核销 (-1次)"}</button>
+            <button type="button" class="btn-c-no" id="btnCancelDeduct" ${submitting ? "disabled" : ""}>取消</button>
+            <button type="button" class="btn-c-yes" id="btnConfirmDeduct" ${submitting ? "disabled" : ""}>${submitting ? "核销中…" : "确认核销 (-1次)"}</button>
           </div>
         </div>`;
       } else if (pendingConfirmRenew) {
@@ -1686,14 +2078,14 @@
           <p>会员：${selCard.memberName}（${selCard.memberCode} · ${selCard.phoneMasked}）</p>
           <div class="confirm-inline-calc">当前 ${selCard.balance} 次 ＋ 增加 ${RENEW_SESSIONS} 次 ＝ 预计 ${selCard.balance + RENEW_SESSIONS} 次</div>
           <div class="confirm-inline-btns">
-            <button class="btn-c-no" id="btnCancelRenew" ${submitting ? "disabled" : ""}>取消</button>
-            <button class="btn-c-renew" id="btnConfirmRenew" ${submitting ? "disabled" : ""}>${submitting ? "续费中…" : "确认续费 (+10次)"}</button>
+            <button type="button" class="btn-c-no" id="btnCancelRenew" ${submitting ? "disabled" : ""}>取消</button>
+            <button type="button" class="btn-c-renew" id="btnConfirmRenew" ${submitting ? "disabled" : ""}>${submitting ? "续费中…" : "确认续费 (+10次)"}</button>
           </div>
         </div>`;
       } else {
         actionHtml = `<div class="fp-actions">
-          <button class="btn-deduct" id="btnRequestDeduct" ${zero || submitting ? "disabled" : ""}>${zero ? "余 0 次 · 不可扣减" : "核销扣 1 次"}</button>
-          <button class="btn-renew" id="btnRequestRenew" ${submitting ? "disabled" : ""}>续费 +10 次</button>
+          <button type="button" class="btn-deduct" id="btnRequestDeduct" ${zero || submitting ? "disabled" : ""}>${zero ? "余 0 次 · 不可扣减" : "核销扣 1 次"}</button>
+          <button type="button" class="btn-renew" id="btnRequestRenew" ${submitting ? "disabled" : ""}>续费 +10 次</button>
         </div>`;
       }
 
@@ -1823,7 +2215,6 @@
         });
       }
 
-      // 选中会员后：默认直接展示且仅展示该会员的个人操作流水（时间倒序）
       const mLogsAll = store.listLogs(selCard.memberId, activeAdminActor);
       const mLogs = showAllMemberLogs ? mLogsAll : mLogsAll.slice(0, 6);
       document.getElementById("memberPersonalLogs").innerHTML = `
@@ -1853,7 +2244,7 @@
       document.getElementById("adminFocus").innerHTML = `
         <div class="focus-empty">
           <div class="fe-title">请先查找或点选会员</div>
-          <div class="fe-sub">核销与续费均需二次确认 · 0 次禁扣</div>
+          <div class="fe-sub">核销与续费均需二次确认 · 0 次禁扣 · 实时保存本地</div>
         </div>`;
       document.getElementById("memberPersonalLogs").innerHTML = "";
     }
@@ -1862,7 +2253,7 @@
     fbEl.textContent = feedbackMsg;
     fbEl.className = "fb-bar" + (feedbackMsg ? " show" : "") + (feedbackErr ? " err" : "");
 
-    document.getElementById("adminListLabel").textContent = `会员列表（${filtered.length}）`;
+    document.getElementById("adminListLabel").textContent = `快捷点选会员（${filtered.length}）`;
     const lowBtn = document.getElementById("btnLowFilter");
     lowBtn.textContent = onlyLow
       ? "查看全部"
@@ -1888,67 +2279,95 @@
             )
             .join("");
 
-    document.getElementById("entryLogsDesc").textContent = `共 ${sum.totalLogCount} 条 · 会员/日期/类型`;
-    document.getElementById("btnEntryLogs").classList.toggle("on", activePanel === "logs");
-    document.getElementById("btnEntryPrivate").classList.toggle("on", activePanel === "private");
+    // ============ Tab 2：会员管理 ============
+    renderCreateFormFeedback();
+    document.getElementById("btnClearMembersSearch").classList.toggle("show", Boolean(membersQuery));
+    const membersSearchRes = store.searchMembers(membersQuery, activeAdminActor);
+    const membersList = membersSearchRes.matches.filter((c) => !(membersOnlyLow && c.balance > LOW_BALANCE_THRESHOLD));
+    document.getElementById("membersTabListLabel").textContent = `全部会员名册（${membersList.length}）`;
+    const mLowBtn = document.getElementById("btnMembersLowFilter");
+    mLowBtn.textContent = membersOnlyLow
+      ? "查看全部"
+      : `需续费(≤${sum.lowBalanceThreshold}次) · ${sum.lowBalanceCount}`;
+    mLowBtn.classList.toggle("on", membersOnlyLow);
 
-    document.getElementById("createDrawer").classList.toggle("open", activePanel === "create");
-    document.getElementById("logsDrawer").classList.toggle("open", activePanel === "logs");
-    document.getElementById("privateDrawer").classList.toggle("open", activePanel === "private");
+    document.getElementById("membersTabList").innerHTML =
+      membersList.length === 0
+        ? '<div style="text-align:center;padding:14px 0;font-size:13px;color:#646973">暂无匹配会员</div>'
+        : membersList
+            .map(
+              (c) => `
+            <div class="pick-row ${c.memberId === adminMemberId ? "active" : ""}" data-member-go="${c.memberId}">
+              <div>
+                <div class="pick-name">${c.memberName}</div>
+                <div class="pick-sub">${c.memberCode} · ${c.phoneMasked} · 已用 ${c.totalConsumed} 次</div>
+              </div>
+              <div class="pick-right">
+                <span class="pick-bal ${c.balance === 0 ? "risk" : c.balance <= LOW_BALANCE_THRESHOLD ? "low" : ""}">${c.balance} 次</span>
+                <button type="button" class="pick-go-btn" data-member-go="${c.memberId}">去核销</button>
+              </div>
+            </div>`
+            )
+            .join("");
 
-    if (activePanel === "logs") {
-      const mSel = document.getElementById("logFilterMember");
-      mSel.innerHTML =
-        '<option value="">全部会员</option>' +
-        cards
-          .map(
-            (c) =>
-              `<option value="${c.memberId}" ${c.memberId === logFilterMember ? "selected" : ""}>${c.memberName}（${c.memberCode}）</option>`
-          )
-          .join("");
-      document.getElementById("logFilterAction").value = logFilterAction;
-      document.getElementById("logFilterDateRange").value = logFilterDate ? "" : logFilterDateRange;
-      document.getElementById("logFilterDate").value = logFilterDate;
-
-      const aLogs = store
-        .queryLogs(
-          {
-            memberId: logFilterMember,
-            action: logFilterAction,
-            dateRange: logFilterDate ? "" : logFilterDateRange,
-            date: logFilterDate,
-          },
-          activeAdminActor
+    // ============ Tab 3：流水账单 ============
+    const mSel = document.getElementById("logFilterMember");
+    mSel.innerHTML =
+      '<option value="">全部会员</option>' +
+      cards
+        .map(
+          (c) =>
+            `<option value="${c.memberId}" ${c.memberId === logFilterMember ? "selected" : ""}>${c.memberName}（${c.memberCode}）</option>`
         )
-        .slice(0, 50);
+        .join("");
+    document.getElementById("logFilterAction").value = logFilterAction;
+    document.getElementById("logFilterDateRange").value = logFilterDate ? "" : logFilterDateRange;
+    document.getElementById("logFilterDate").value = logFilterDate;
 
-      const mLabel = logFilterMember
-        ? (cards.find((c) => c.memberId === logFilterMember)?.memberName || logFilterMember)
-        : "全部会员";
-      const actMap = { "": "全部类型", CREATE: "首次开卡", CONSUME: "服务核销", RENEW: "次卡续费", REVOKE: "误扣撤销", REVOKE_RENEW: "误续费撤销" };
-      const dLabel = logFilterDate || (logFilterDateRange === "today" ? "今天" : logFilterDateRange === "7d" ? "近 7 天" : "全部日期");
-      const hasFilters = Boolean(logFilterMember || logFilterAction || logFilterDateRange || logFilterDate);
+    const aLogs = store
+      .queryLogs(
+        {
+          memberId: logFilterMember,
+          action: logFilterAction,
+          dateRange: logFilterDate ? "" : logFilterDateRange,
+          date: logFilterDate,
+        },
+        activeAdminActor
+      )
+      .slice(0, 60);
 
-      document.getElementById("logFilterStatus").innerHTML = `
-        <span>筛选：${mLabel} · ${actMap[logFilterAction] || "全部类型"} · ${dLabel}（${aLogs.length} 条）</span>
-        ${hasFilters ? '<button type="button" class="sec-link" id="btnResetLogFilters">重置</button>' : ""}`;
+    const mLabel = logFilterMember
+      ? (cards.find((c) => c.memberId === logFilterMember)?.memberName || logFilterMember)
+      : "全部会员";
+    const actMap = { "": "全部类型", CREATE: "首次开卡", CONSUME: "服务核销", RENEW: "次卡续费", REVOKE: "误扣撤销", REVOKE_RENEW: "误续费撤销" };
+    const dLabel = logFilterDate || (logFilterDateRange === "today" ? "今天" : logFilterDateRange === "7d" ? "近 7 天" : "全部日期");
+    const hasFilters = Boolean(logFilterMember || logFilterAction || logFilterDateRange || logFilterDate);
 
-      const resetBtn = document.getElementById("btnResetLogFilters");
-      if (resetBtn) {
-        resetBtn.addEventListener("click", () => {
-          logFilterMember = "";
-          logFilterAction = "";
-          logFilterDateRange = "";
-          logFilterDate = "";
-          render();
-        });
-      }
+    document.getElementById("logFilterStatus").innerHTML = `
+      <span>筛选：${mLabel} · ${actMap[logFilterAction] || "全部类型"} · ${dLabel}（${aLogs.length} 条）</span>
+      ${hasFilters ? '<button type="button" class="sec-link" id="btnResetLogFilters">重置</button>' : ""}`;
 
-      document.getElementById("adminLogs").innerHTML = renderLogItemsHtml(aLogs, true);
+    const resetBtn = document.getElementById("btnResetLogFilters");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        logFilterMember = "";
+        logFilterAction = "";
+        logFilterDateRange = "";
+        logFilterDate = "";
+        render();
+      });
     }
 
-    if (activePanel === "private") {
-      document.getElementById("privateContent").innerHTML = `
+    document.getElementById("adminLogs").innerHTML = renderLogItemsHtml(aLogs, true);
+
+    // ============ Tab 4：门店统计 ============
+    const lowCards = cards.filter((c) => c.balance <= LOW_BALANCE_THRESHOLD);
+    document.getElementById("statsContent").innerHTML = `
+      <div class="surface stats-section">
+        <div class="drawer-head">
+          <span class="drawer-h">门店核心统计</span>
+          <span style="font-size:11px;color:#646973">共 ${sum.totalLogCount} 条审计流水</span>
+        </div>
         <div class="private-kpi">
           <div><div class="pk-num">${sum.memberCount}</div><div class="pk-lbl">持卡会员</div></div>
           <div><div class="pk-num">${sum.totalRemainingSessions}</div><div class="pk-lbl">总剩余次</div></div>
@@ -1956,8 +2375,28 @@
           <div><div class="pk-num ${sum.lowBalanceCount > 0 ? "risk" : ""}">${sum.lowBalanceCount}</div><div class="pk-lbl">需续费</div></div>
         </div>
         <div class="privacy-head">
+          <span>需续费预警（余次 ≤ ${LOW_BALANCE_THRESHOLD} 次）</span>
+          <span style="font-size:11px;color:#646973">${lowCards.length} 位</span>
+        </div>
+        ${
+          lowCards.length === 0
+            ? '<div style="font-size:12px;color:#646973;padding:6px 0;">当前无低余次会员</div>'
+            : lowCards
+                .map(
+                  (c) => `
+          <div class="private-row">
+            <div><b>${c.memberName}</b><span class="private-code">${c.memberCode} · 余 ${c.balance} 次</span></div>
+            <button type="button" class="pick-go-btn" data-stats-renew="${c.memberId}">去续费</button>
+          </div>`
+                )
+                .join("")
+        }
+      </div>
+
+      <div class="surface stats-section">
+        <div class="privacy-head">
           <span>完整名册与隐私号码（店长权限）</span>
-          <button class="sec-link" id="btnTogglePrivacy">${showPrivatePhone ? "隐藏完整号码" : "显示完整号码"}</button>
+          <button type="button" class="sec-link" id="btnTogglePrivacy">${showPrivatePhone ? "隐藏完整号码" : "显示完整号码"}</button>
         </div>
         ${cards
           .map(
@@ -1968,16 +2407,58 @@
           </div>`
           )
           .join("")}
-        <div class="private-boundary">功能边界：当前为本地浏览器存储模拟同步（同机刷新持久，非跨设备服务端同步），全部为虚构数据，不做散客收银；真实微信登录、扫码与服务端鉴权存储尚未接入。</div>`;
+        <div class="private-boundary">数据边界：当前为虚构演示数据，会员端、老板端与总览共享同一份浏览器 localStorage 本地持久化存储，刷新或切换页面后数据保持一致；不做散客收银，未接入真实会员资料与云端同步。</div>
+        <div class="reset-demo-box">
+          <span class="reset-demo-desc">恢复初始 3 位虚构演示会员数据（重置前需二次确认）</span>
+          <button type="button" class="btn-reset-demo" id="btnStatsResetDemo">重置演示数据</button>
+        </div>
+      </div>`;
 
-      document.getElementById("btnTogglePrivacy").addEventListener("click", () => {
-        showPrivatePhone = !showPrivatePhone;
-        render();
-      });
-    }
+    document.getElementById("btnTogglePrivacy").addEventListener("click", () => {
+      showPrivatePhone = !showPrivatePhone;
+      render();
+    });
+    document.getElementById("btnStatsResetDemo").addEventListener("click", openResetConfirmModal);
 
     document.getElementById("adminWrap").classList.toggle("show-tech", showTech);
     document.getElementById("btnToggleTech").textContent = showTech ? "收起单号" : "查看单号";
+  }
+
+  function openResetConfirmModal() {
+    controller.requestResetDemo();
+    document.getElementById("resetConfirmModal").classList.add("open");
+  }
+
+  function closeResetConfirmModal() {
+    controller.cancelResetDemo();
+    document.getElementById("resetConfirmModal").classList.remove("open");
+  }
+
+  function executeResetDemo() {
+    const res = controller.confirmResetDemo();
+    document.getElementById("resetConfirmModal").classList.remove("open");
+    if (!res.ok) return;
+    query = "";
+    membersQuery = "";
+    onlyLow = false;
+    membersOnlyLow = false;
+    logFilterMember = "";
+    logFilterAction = "";
+    logFilterDateRange = "";
+    logFilterDate = "";
+    adminMemberId = "";
+    clientMemberId = "80210001";
+    forceClientEmpty = false;
+    saveUiPrefs({ clientMemberId });
+    document.getElementById("adminSearch").value = "";
+    document.getElementById("membersTabSearch").value = "";
+    document.getElementById("inNewName").value = "";
+    document.getElementById("inNewPhone").value = "";
+    clearPendingConfirms();
+    clearCreateFormMessages();
+    setFeedback("已恢复初始虚构演示数据（林微 7 次、陈舟 1 次、苏念 0 次）", false);
+    if (extStateSel) extStateSel.value = "dual";
+    render();
   }
 
   function handleRevokeContainerClick(e) {
@@ -2070,6 +2551,13 @@
     notifyEmbedHeight();
   }
 
+  // 底部 4-Tab 切换事件
+  document.getElementById("adminTabbar").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-admin-tab]");
+    if (!btn) return;
+    switchAdminTab(btn.dataset.adminTab);
+  });
+
   if (extStateSel) {
     extStateSel.addEventListener("change", (e) => {
       applyPresetState(e.target.value);
@@ -2081,6 +2569,7 @@
     extClientSel.addEventListener("change", (e) => {
       forceClientEmpty = false;
       clientMemberId = e.target.value;
+      saveUiPrefs({ clientMemberId });
       render();
     });
   }
@@ -2092,29 +2581,24 @@
       } else {
         forceClientEmpty = false;
         clientMemberId = e.target.value;
+        saveUiPrefs({ clientMemberId });
       }
       showCodeModal = false;
       showAllClientLogs = false;
       render();
     });
   }
+
+  // 重置演示数据按钮与确认弹窗事件
   const extResetBtn = document.getElementById("extResetDemo");
-  if (extResetBtn) {
-    extResetBtn.addEventListener("click", () => {
-      store.resetAll(ownerActor);
-      store.seedDemoDataIfEmpty();
-      query = "";
-      onlyLow = false;
-      logFilterMember = "";
-      logFilterAction = "";
-      logFilterDateRange = "";
-      logFilterDate = "";
-      document.getElementById("adminSearch").value = "";
-      if (extStateSel) extStateSel.value = "dual";
-      applyPresetState("dual");
-      render();
-    });
-  }
+  if (extResetBtn) extResetBtn.addEventListener("click", openResetConfirmModal);
+  const mobileResetBtn = document.getElementById("mobileResetDemoBtn");
+  if (mobileResetBtn) mobileResetBtn.addEventListener("click", openResetConfirmModal);
+  document.getElementById("btnCancelResetDemo").addEventListener("click", closeResetConfirmModal);
+  document.getElementById("btnConfirmResetDemo").addEventListener("click", executeResetDemo);
+  document.getElementById("resetConfirmModal").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) closeResetConfirmModal();
+  });
 
   document.getElementById("codeModalMask").addEventListener("click", (e) => {
     if (e.target === e.currentTarget) {
@@ -2123,7 +2607,13 @@
     }
   });
 
-  // 搜索输入变化或清空时，立即解除旧操作对象，防止误操作旧会员
+  // 工作台快捷跳转办卡
+  document.getElementById("btnGotoCreate").addEventListener("click", () => {
+    clearCreateFormMessages();
+    switchAdminTab("members", { focusCreateName: true });
+  });
+
+  // 工作台搜索
   document.getElementById("adminSearch").addEventListener("input", (e) => {
     query = e.target.value.trim();
     adminMemberId = "";
@@ -2154,7 +2644,6 @@
       adminMemberId = res.exact.memberId;
       showAllMemberLogs = false;
       clearPendingConfirms();
-      activePanel = "";
       setFeedback(`已定位会员：${res.exact.memberName}（${res.exact.memberCode}，余 ${res.exact.balance} 次）`, false);
     } else if (res.matches.length > 1) {
       adminMemberId = "";
@@ -2174,18 +2663,29 @@
     onlyLow = !onlyLow;
     render();
   });
-  document.getElementById("btnToggleCreate").addEventListener("click", () => {
-    activePanel = activePanel === "create" ? "" : "create";
-    clearPendingConfirms();
-    render();
+
+  // 会员管理页：输入时即时清除对应字段提示
+  document.getElementById("inNewName").addEventListener("input", () => {
+    if (createErrors.name || createErrors.form || createSuccessMsg) {
+      createErrors.name = "";
+      createErrors.form = "";
+      createSuccessMsg = "";
+      renderCreateFormFeedback();
+    }
   });
-  document.getElementById("btnCloseCreate").addEventListener("click", () => {
-    activePanel = "";
-    render();
+  document.getElementById("inNewPhone").addEventListener("input", () => {
+    if (createErrors.phone || createErrors.form || createSuccessMsg) {
+      createErrors.phone = "";
+      createErrors.form = "";
+      createSuccessMsg = "";
+      renderCreateFormFeedback();
+    }
   });
-  document.getElementById("btnCancelCreate").addEventListener("click", () => {
-    activePanel = "";
-    render();
+  document.getElementById("btnResetCreateForm").addEventListener("click", () => {
+    document.getElementById("inNewName").value = "";
+    document.getElementById("inNewPhone").value = "";
+    clearCreateFormMessages();
+    renderCreateFormFeedback();
   });
   document.getElementById("btnConfirmCreate").addEventListener("click", () => {
     if (submitting) return;
@@ -2193,30 +2693,69 @@
     const phone = document.getElementById("inNewPhone").value.trim();
     submitting = true;
     try {
-      const r = store.createCard({
-        memberName: name,
-        phonePrivate: phone,
-        opId: genOpId("办卡", "NEW"),
-        operator: "主理人",
-        actor: activeAdminActor,
-      });
+      const r = controller.createMember(
+        { memberName: name, phonePrivate: phone },
+        genOpId("办卡", "NEW")
+      );
+      if (!r.ok) {
+        createErrors = r.errors;
+        createSuccessMsg = "";
+        renderCreateFormFeedback();
+        return;
+      }
       document.getElementById("inNewName").value = "";
       document.getElementById("inNewPhone").value = "";
-      activePanel = "";
+      createErrors = { name: "", phone: "", form: "" };
+      createSuccessMsg = `办卡成功：已为 ${r.card.memberName} 开通十次卡（会员码 ${r.card.memberCode}，已保存本地）`;
       adminMemberId = r.card.memberId;
       clientMemberId = r.card.memberId;
       forceClientEmpty = false;
       showAllMemberLogs = false;
       clearPendingConfirms();
+      saveUiPrefs({ clientMemberId });
       setFeedback(`已为 ${r.card.memberName} 办理十次卡（会员码 ${r.card.memberCode}）`, false);
-    } catch (err) {
-      setFeedback(err.message, true);
     } finally {
       submitting = false;
     }
     render();
   });
 
+  // 会员管理页搜索与跳转工作台核销
+  document.getElementById("membersTabSearch").addEventListener("input", (e) => {
+    membersQuery = e.target.value.trim();
+    render();
+  });
+  document.getElementById("btnClearMembersSearch").addEventListener("click", () => {
+    membersQuery = "";
+    document.getElementById("membersTabSearch").value = "";
+    render();
+  });
+  document.getElementById("btnMembersLowFilter").addEventListener("click", () => {
+    membersOnlyLow = !membersOnlyLow;
+    render();
+  });
+  document.getElementById("membersTabList").addEventListener("click", (e) => {
+    const target = e.target.closest("[data-member-go]");
+    if (!target) return;
+    adminMemberId = target.dataset.memberGo;
+    showAllMemberLogs = false;
+    clearPendingConfirms();
+    setFeedback("", false);
+    switchAdminTab("workbench");
+  });
+
+  // 门店统计页预警点击“去续费”直达工作台并选中会员
+  document.getElementById("statsContent").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-stats-renew]");
+    if (!btn) return;
+    adminMemberId = btn.dataset.statsRenew;
+    showAllMemberLogs = false;
+    clearPendingConfirms();
+    setFeedback("", false);
+    switchAdminTab("workbench");
+  });
+
+  // 工作台会员点选
   document.getElementById("adminPickList").addEventListener("click", (e) => {
     const row = e.target.closest("[data-pick]");
     if (!row) return;
@@ -2227,30 +2766,11 @@
     render();
   });
 
-  document.getElementById("btnEntryLogs").addEventListener("click", () => {
-    activePanel = activePanel === "logs" ? "" : "logs";
-    clearPendingConfirms();
-    render();
-  });
-  document.getElementById("btnEntryPrivate").addEventListener("click", () => {
-    activePanel = activePanel === "private" ? "" : "private";
-    clearPendingConfirms();
-    render();
-  });
-  document.getElementById("btnCloseLogs").addEventListener("click", () => {
-    activePanel = "";
-    clearPendingConfirms();
-    render();
-  });
-  document.getElementById("btnClosePrivate").addEventListener("click", () => {
-    activePanel = "";
-    render();
-  });
+  // 流水账单页控件
   document.getElementById("btnToggleTech").addEventListener("click", () => {
     showTech = !showTech;
     render();
   });
-
   document.getElementById("logFilterMember").addEventListener("change", (e) => {
     logFilterMember = e.target.value;
     render();
@@ -2273,15 +2793,13 @@
   document.getElementById("memberPersonalLogs").addEventListener("click", handleRevokeContainerClick);
   document.getElementById("adminLogs").addEventListener("click", handleRevokeContainerClick);
 
-  // 同机多标签页/切换返回时自动同步最新本地存储状态
-  if (!isEmbed) {
-    window.addEventListener("storage", () => {
-      render();
-    });
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") render();
-    });
-  }
+  // 同机多标签页/页面切换返回时自动同步最新 localStorage 数据
+  window.addEventListener("storage", () => {
+    render();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") render();
+  });
 
   render();
   window.addEventListener("load", notifyEmbedHeight);
