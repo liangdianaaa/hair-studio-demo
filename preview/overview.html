@@ -110,7 +110,118 @@
     border-color: var(--cobalt);
     color: #FFFFFF;
   }
+  .entry-btn.danger {
+    background: #FDF2F1;
+    border-color: rgba(194, 59, 43, 0.34);
+    color: #C23B2B;
+    cursor: pointer;
+    font-family: inherit;
+  }
   .entry-btn:hover { opacity: 0.9; }
+
+  /* 实时同步本地持久化概览条 */
+  .live-sync-card {
+    background: var(--paper);
+    border: 1px solid var(--cobalt-border);
+    border-radius: 18px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-card);
+  }
+  .live-sync-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .live-sync-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cobalt);
+  }
+  .live-sync-sub {
+    font-size: 12px;
+    color: var(--subtle);
+  }
+  .live-sync-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(100px, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .live-kpi {
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
+  .live-kpi b {
+    display: block;
+    font-size: 18px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .live-kpi span {
+    font-size: 11px;
+    color: var(--subtle);
+  }
+  .live-members-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .live-member-pill {
+    background: var(--cobalt-tint);
+    color: var(--ink);
+    border: 1px solid var(--cobalt-border);
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+  .overview-modal-mask {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 20, 22, 0.56);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 60;
+  }
+  .overview-modal-mask.open { display: flex; }
+  .overview-modal-card {
+    width: 100%;
+    max-width: 360px;
+    background: #FFFFFF;
+    border-radius: 22px;
+    padding: 24px 20px 18px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(20, 20, 22, 0.22);
+  }
+  .overview-modal-card h3 { font-size: 16px; font-weight: 700; color: var(--ink); }
+  .overview-modal-card p {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 10px 12px;
+    line-height: 1.5;
+    text-align: left;
+    margin: 12px 0 14px;
+  }
+  .overview-modal-btns { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; }
+  .overview-modal-btns button {
+    border: none;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .ov-btn-cancel { background: var(--cream); color: var(--ink-soft); }
+  .ov-btn-danger { background: #C23B2B; color: #FFFFFF; }
 
   /* 筛选与布局控制栏 */
   .toolbar {
@@ -349,15 +460,25 @@
       <div class="hero-top">
         <div>
           <h1>双端全部已确认页面与关键状态总览（共 14 项）</h1>
-          <p>严格沿用 V4 视觉基线与前一轮功能修复基线（续费+10二次确认、误续费撤销、个人流水隔离、全部流水多维筛选）。总览内嵌画布采用独立内存沙箱渲染，完整展开不截断，且绝不清除或影响您本地的体验数据。</p>
+          <p>严格沿用 V4 视觉基线，升级老板端 4-Tab 小程序底部导航（工作台 / 会员管理 / 流水账单 / 门店统计）与新客办卡内联校验。会员端、老板端与总览共享同一份浏览器 <code>localStorage</code> 本地持久化数据，新建会员、核销、续费与撤销后实时同步。</p>
         </div>
       </div>
       <div class="entry-links">
         <a class="entry-btn cobalt" href="./client.html">进入会员端全屏交互版</a>
         <a class="entry-btn primary" href="./admin.html">进入老板端全屏交互版</a>
         <a class="entry-btn" href="./index.html?view=dual">双端同屏对照版</a>
+        <button type="button" class="entry-btn danger" id="btnOverviewResetDemo">重置演示数据</button>
       </div>
     </header>
+
+    <section class="live-sync-card" aria-label="实时持久化数据同步概览">
+      <div class="live-sync-head">
+        <span class="live-sync-title">实时本地持久化数据（与会员端 / 老板端共享同一份 localStorage）</span>
+        <span class="live-sync-sub" id="liveSyncStamp">实时同步中</span>
+      </div>
+      <div class="live-sync-kpis" id="liveSyncKpis"></div>
+      <div class="live-members-strip" id="liveMembersStrip"></div>
+    </section>
 
     <div class="toolbar">
       <div class="tab-group" id="groupTabs">
@@ -402,13 +523,85 @@
     </section>
 
     <div class="footer-note">
-      美发工作室次卡会员系统原型 · 虚构示例数据 · 同机本地存储模拟同步（非跨设备服务端同步）<br />
+      美发工作室次卡会员系统原型 · 虚构示例数据 · 会员端 / 老板端 / 总览共享同一份本地 localStorage 持久化存储<br />
       三大可访问入口：<code>preview/client.html</code>（会员端全屏）｜<code>preview/admin.html</code>（老板端全屏）｜<code>preview/overview.html</code>（全页面总览）
     </div>
   </div>
 
+  <!-- 总览页重置演示数据二次确认弹窗 -->
+  <div id="overviewResetModal" class="overview-modal-mask" role="dialog" aria-modal="true" aria-labelledby="ovResetTitle">
+    <div class="overview-modal-card">
+      <h3 id="ovResetTitle">确认重置演示数据？</h3>
+      <p>确认后将清除当前浏览器 localStorage 中的体验记录，并恢复初始 3 位虚构演示会员（林微 7 次、陈舟 1 次、苏念 0 次），会员端、老板端与总览将同步恢复初始状态。</p>
+      <div class="overview-modal-btns">
+        <button type="button" class="ov-btn-cancel" id="btnOvCancelReset">取消</button>
+        <button type="button" class="ov-btn-danger" id="btnOvConfirmReset">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../core/cardStore.js"></script>
+<script src="./previewController.js"></script>
 <script>
 (function () {
+  const overviewCtrl = new window.HairPreviewController.PreviewAppController({ viewMode: "overview" });
+
+  function renderLiveSyncOverview() {
+    const snap = overviewCtrl.getOverviewSnapshot();
+    const s = snap.summary;
+    document.getElementById("liveSyncKpis").innerHTML = `
+      <div class="live-kpi"><b>${s.memberCount}</b><span>持卡会员（人）</span></div>
+      <div class="live-kpi"><b>${s.totalRemainingSessions}</b><span>总剩余次数</span></div>
+      <div class="live-kpi"><b>${s.totalConsumedSessions}</b><span>累计核销次数</span></div>
+      <div class="live-kpi"><b>${s.totalLogCount}</b><span>审计流水（条）</span></div>`;
+    document.getElementById("liveMembersStrip").innerHTML = snap.cards
+      .map(
+        (c) =>
+          `<span class="live-member-pill">${c.memberName} · ${c.memberCode} · 余 <b>${c.balance}</b> 次</span>`
+      )
+      .join("");
+    const now = new Date();
+    document.getElementById("liveSyncStamp").textContent =
+      `已同步 ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+  }
+
+  function reloadAllFrames() {
+    document.querySelectorAll(".tile-frame").forEach((frame) => {
+      try {
+        frame.contentWindow.location.reload();
+      } catch (_) {
+        frame.src = frame.src;
+      }
+    });
+  }
+
+  document.getElementById("btnOverviewResetDemo").addEventListener("click", () => {
+    overviewCtrl.requestResetDemo();
+    document.getElementById("overviewResetModal").classList.add("open");
+  });
+  document.getElementById("btnOvCancelReset").addEventListener("click", () => {
+    overviewCtrl.cancelResetDemo();
+    document.getElementById("overviewResetModal").classList.remove("open");
+  });
+  document.getElementById("btnOvConfirmReset").addEventListener("click", () => {
+    overviewCtrl.confirmResetDemo();
+    document.getElementById("overviewResetModal").classList.remove("open");
+    renderLiveSyncOverview();
+    reloadAllFrames();
+  });
+  document.getElementById("overviewResetModal").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) {
+      overviewCtrl.cancelResetDemo();
+      document.getElementById("overviewResetModal").classList.remove("open");
+    }
+  });
+
+  window.addEventListener("storage", () => {
+    renderLiveSyncOverview();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") renderLiveSyncOverview();
+  });
   const CLIENT_STATES = [
     {
       code: "C1",
@@ -452,8 +645,8 @@
       code: "A1",
       id: "state-a1",
       view: "admin",
-      title: "老板端 · 默认首屏（未选中防误操作态）",
-      desc: "顶部汇总 + 新客办卡入口 + 搜索查找 + 未选中引导态 + 需续费筛选会员列表 + 低频入口，不自动默认选中首位会员。",
+      title: "老板端 · 工作台首屏（底部 4-Tab 导航）",
+      desc: "底部独立小程序 TabBar（工作台 / 会员管理 / 流水账单 / 门店统计），工作台默认未选中防误操作，支持查找与快捷点选。",
     },
     {
       code: "A2",
@@ -487,22 +680,22 @@
       code: "A6",
       id: "state-a6",
       view: "admin-create",
-      title: "老板端 · 新客办卡抽屉（一人一卡防重）",
-      desc: "按需展开新客办卡表单，校验 11 位手机号格式与手机号/同名防重，办卡自动生成会员码并初始 10 次。",
+      title: "老板端 · 会员管理 Tab 与新客办卡（内联校验防重）",
+      desc: "独立会员管理 Tab 页，常驻新客办卡表单并在输入框下方实时提示姓名必填、11 位手机号校验与重复会员拦截。",
     },
     {
       code: "A7",
       id: "state-a7",
       view: "admin-logs",
-      title: "老板端 · 全部操作流水与多维筛选",
-      desc: "底部独立入口按需展开，支持按会员 / 操作类型 / 日期范围 / 指定日期组合筛选，支持展开单号与撤销操作。",
+      title: "老板端 · 流水账单 Tab 与多维筛选",
+      desc: "独立流水账单 Tab 页，支持按会员 / 操作类型 / 日期范围 / 指定日期组合筛选，支持展开单号与误扣/误续费撤销。",
     },
     {
       code: "A8",
       id: "state-a8",
       view: "admin-private",
-      title: "老板端 · 店长私密后台与统计汇总",
-      desc: "店长专属汇总指标（持卡人数、总余次、累计核销、需续费人数）与完整名册隐私号码脱敏/明文切换。",
+      title: "老板端 · 门店统计 Tab（KPI / 隐私名册 / 重置演示数据）",
+      desc: "独立门店统计 Tab 页，展示核心 KPI、低余次续费预警、完整名册隐私号码切换与带二次确认的重置演示数据入口。",
     },
     {
       code: "A9",
@@ -554,6 +747,7 @@
       .join("");
   }
 
+  renderLiveSyncOverview();
   renderIndex(CLIENT_STATES, "indexClient");
   renderIndex(ADMIN_STATES, "indexAdmin");
   renderCards(CLIENT_STATES, "gridClient", "client");
