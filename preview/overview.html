@@ -456,17 +456,17 @@
 <body>
   <div class="wrap">
     <header class="hero-header">
-      <div class="kicker">美发工作室次卡会员系统 · 独立全页面总览</div>
+      <div class="kicker">美发工作室次卡会员系统 · 独立全页面总览 · v2.1 独立页面路由导航版</div>
       <div class="hero-top">
         <div>
           <h1>双端全部已确认页面与关键状态总览（共 14 项）</h1>
-          <p>严格沿用 V4 视觉基线，升级老板端 4-Tab 小程序底部导航（工作台 / 会员管理 / 流水账单 / 门店统计）与新客办卡内联校验。会员端、老板端与总览共享同一份浏览器 <code>localStorage</code> 本地持久化数据，新建会员、核销、续费与撤销后实时同步。</p>
+          <p>严格沿用 V4 视觉基线，升级老板端 4-Tab 一级导航（工作台 / 会员管理 / 流水账单 / 门店统计）与独立子页面跳转/返回（新客办卡、会员详情与核销顶部均含「← 返回」并返回恢复上一页）。会员端、老板端与总览共享同一份浏览器 <code>localStorage</code> 本地持久化数据，新建会员、核销、续费与撤销后实时同步。</p>
         </div>
       </div>
       <div class="entry-links">
-        <a class="entry-btn cobalt" href="./client.html">进入会员端全屏交互版</a>
-        <a class="entry-btn primary" href="./admin.html">进入老板端全屏交互版</a>
-        <a class="entry-btn" href="./index.html?view=dual">双端同屏对照版</a>
+        <a class="entry-btn cobalt" href="./client.html?v=20261225-nav2">进入会员端全屏交互版</a>
+        <a class="entry-btn primary" href="./admin.html?v=20261225-nav2">进入老板端全屏交互版</a>
+        <a class="entry-btn" href="./index.html?view=dual&v=20261225-nav2">双端同屏对照版</a>
         <button type="button" class="entry-btn danger" id="btnOverviewResetDemo">重置演示数据</button>
       </div>
     </header>
@@ -540,8 +540,8 @@
     </div>
   </div>
 
-<script src="../core/cardStore.js"></script>
-<script src="./previewController.js"></script>
+<script src="../core/cardStore.js?v=20261225-nav2"></script>
+<script src="./previewController.js?v=20261225-nav2"></script>
 <script>
 (function () {
   const overviewCtrl = new window.HairPreviewController.PreviewAppController({ viewMode: "overview" });
@@ -645,43 +645,43 @@
       code: "A1",
       id: "state-a1",
       view: "admin",
-      title: "老板端 · 工作台首屏（底部 4-Tab 导航）",
-      desc: "底部独立小程序 TabBar（工作台 / 会员管理 / 流水账单 / 门店统计），工作台默认未选中防误操作，支持查找与快捷点选。",
+      title: "老板端 · 工作台首屏（底部 4-Tab 一级导航）",
+      desc: "底部独立小程序 TabBar（工作台 / 会员管理 / 流水账单 / 门店统计），工作台仅提供查找、快捷入口与会员点选，点击进入独立子页面，不在原页下方展开。",
     },
     {
       code: "A2",
       id: "state-a2",
       view: "admin-selected",
-      title: "老板端 · 选中会员与个人操作流水隔离",
-      desc: "点选林微后展示深色操作卡，紧跟仅属于林微的个人操作流水（倒序），支持单号查看与误扣/误续费撤销入口。",
+      title: "老板端 · 独立「会员详情 · 核销」子页面",
+      desc: "点选林微后跳转至独立子页面，顶部显示「← 返回」与会员标题、隐藏底部 TabBar；展示核销/续费卡片与仅属于林微的个人操作流水。",
     },
     {
       code: "A3",
       id: "state-a3",
       view: "admin-confirm",
-      title: "老板端 · 服务核销二次确认态（-1 次）",
-      desc: "点击核销后弹出二次确认，明确展示会员信息与当前 7 → 预计 6 次，绑定版本与幂等单号防连点。",
+      title: "老板端 · 会员详情子页 · 服务核销二次确认（-1 次）",
+      desc: "在会员详情子页点击核销后弹出二次确认，明确展示会员信息与当前 7 → 预计 6 次，绑定版本与幂等单号防连点。",
     },
     {
       code: "A4",
       id: "state-a4",
       view: "admin-renew",
-      title: "老板端 · 次卡续费 +10 二次确认态",
-      desc: "点击续费后弹出钴蓝确认区，明确展示姓名、会员码、脱敏手机号、当前 7 次 + 10 次 = 预计 17 次，取消不落账。",
+      title: "老板端 · 会员详情子页 · 次卡续费 +10 二次确认",
+      desc: "在会员详情子页点击续费后弹出钴蓝确认区，明确展示姓名、会员码、脱敏手机号、当前 7 次 + 10 次 = 预计 17 次，取消不落账。",
     },
     {
       code: "A5",
       id: "state-a5",
       view: "admin-zero",
-      title: "老板端 · 余 0 次禁扣拦截态（苏念）",
-      desc: "选中余 0 次会员时，“余 0 次 · 不可扣减”按钮置灰禁用，杜绝负数余额，同时保留“续费 +10 次”入口。",
+      title: "老板端 · 会员详情子页 · 余 0 次禁扣拦截（苏念）",
+      desc: "进入余 0 次会员详情子页时，“余 0 次 · 不可扣减”按钮置灰禁用，杜绝负数余额，同时保留“续费 +10 次”入口。",
     },
     {
       code: "A6",
       id: "state-a6",
       view: "admin-create",
-      title: "老板端 · 会员管理 Tab 与新客办卡（内联校验防重）",
-      desc: "独立会员管理 Tab 页，常驻新客办卡表单并在输入框下方实时提示姓名必填、11 位手机号校验与重复会员拦截。",
+      title: "老板端 · 独立「新客办卡」子页面（内联校验防重）",
+      desc: "从工作台或会员管理点击新客办卡进入独立子页面，顶部显示「← 返回」；输入框下方实时提示姓名必填、11 位手机号校验与重复会员拦截。",
     },
     {
       code: "A7",
@@ -731,13 +731,13 @@
               </div>
               <p class="tile-desc">${item.desc}</p>
             </div>
-            <a class="tile-open" href="./index.html?view=${encodeURIComponent(item.view)}">全屏交互 ↗</a>
+            <a class="tile-open" href="./index.html?view=${encodeURIComponent(item.view)}&v=20261225-nav2">全屏交互 ↗</a>
           </div>
           <div class="tile-frame-wrap">
             <iframe
               class="tile-frame"
               data-view="${item.view}"
-              src="./index.html?view=${encodeURIComponent(item.view)}&embed=1"
+              src="./index.html?view=${encodeURIComponent(item.view)}&embed=1&v=20261225-nav2"
               title="${item.title}"
               loading="lazy"
             ></iframe>
