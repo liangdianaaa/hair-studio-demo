@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>美发工作室会员系统 · 全页面总览（双端 14 项页面与关键状态）</title>
+<style>
+  :root {
+    --cream: #FAF8F4;
+    --cream-stage: #EFECE5;
+    --paper: #FFFFFF;
+    --ink: #141416;
+    --ink-soft: #26272B;
+    --muted: #4E525A;
+    --subtle: #646973;
+    --cobalt: #1E4ED8;
+    --cobalt-tint: #EEF3FF;
+    --cobalt-border: rgba(30, 78, 216, 0.26);
+    --line: rgba(20, 20, 22, 0.09);
+    --shadow-card: 0 6px 20px rgba(20, 20, 22, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: var(--cream-stage); }
+  body {
+    background: var(--cream-stage);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 20px 18px 64px;
+  }
+
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  /* 顶部导览与三入口导航 */
+  .hero-header {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 18px;
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--cobalt);
+    margin-bottom: 8px;
+  }
+  .kicker::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cobalt);
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .hero-top h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .hero-top p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.6;
+    max-width: 720px;
+  }
+  .entry-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .entry-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    background: var(--cream);
+    color: var(--ink);
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .entry-btn.primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #FFFFFF;
+  }
+  .entry-btn.cobalt {
+    background: var(--cobalt);
+    border-color: var(--cobalt);
+    color: #FFFFFF;
+  }
+  .entry-btn:hover { opacity: 0.9; }
+
+  /* 筛选与布局控制栏 */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(239, 236, 229, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 10px 0 12px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+  }
+  .tab-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    background: var(--cobalt-tint);
+    border-color: var(--cobalt);
+    color: var(--cobalt);
+  }
+
+  /* 可点击快速索引 */
+  .index-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-card);
+  }
+  .index-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .index-sub {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--subtle);
+  }
+  .index-group-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 10px 0 8px;
+  }
+  .index-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .idx-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 12px;
+    padding: 6px 11px;
+    border-radius: 999px;
+  }
+  .idx-chip:hover {
+    border-color: var(--cobalt);
+    background: var(--cobalt-tint);
+    color: var(--cobalt);
+  }
+  .idx-code {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cobalt);
+    background: var(--cobalt-tint);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  /* 分组标题 */
+  .group-section {
+    margin-bottom: 32px;
+  }
+  .group-section.hidden { display: none; }
+  .group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .group-head h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .group-head span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* 卡片网格（默认自适应多列，支持切单列完整长图） */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+    gap: 22px;
+    align-items: start;
+  }
+  body.single-col .cards-grid {
+    grid-template-columns: minmax(320px, 460px);
+    justify-content: center;
+  }
+
+  .state-tile {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    scroll-margin-top: 72px;
+  }
+  .tile-head {
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .tile-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tile-code {
+    font-size: 11px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: var(--ink);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .tile-code.client { background: var(--cobalt); }
+  .tile-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .tile-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+  .tile-open {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cobalt);
+    background: var(--cobalt-tint);
+    border: 1px solid var(--cobalt-border);
+    padding: 5px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .tile-open:hover {
+    background: var(--cobalt);
+    color: #FFFFFF;
+  }
+
+  /* 完整不截断内嵌预览框 */
+  .tile-frame-wrap {
+    background: var(--cream);
+    padding: 12px;
+    display: flex;
+    justify-content: center;
+  }
+  .tile-frame {
+    width: 390px;
+    max-width: 100%;
+    height: 760px;
+    border: 1px solid rgba(20, 20, 22, 0.1);
+    border-radius: 16px;
+    background: var(--cream);
+    display: block;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--subtle);
+    margin-top: 28px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 12px 10px 48px; }
+    .hero-header { padding: 16px 14px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .tile-frame-wrap { padding: 8px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero-header">
+      <div class="kicker">美发工作室次卡会员系统 · 独立全页面总览</div>
+      <div class="hero-top">
+        <div>
+          <h1>双端全部已确认页面与关键状态总览（共 14 项）</h1>
+          <p>严格沿用 V4 视觉基线与前一轮功能修复基线（续费+10二次确认、误续费撤销、个人流水隔离、全部流水多维筛选）。总览内嵌画布采用独立内存沙箱渲染，完整展开不截断，且绝不清除或影响您本地的体验数据。</p>
+        </div>
+      </div>
+      <div class="entry-links">
+        <a class="entry-btn cobalt" href="./client.html">进入会员端全屏交互版</a>
+        <a class="entry-btn primary" href="./admin.html">进入老板端全屏交互版</a>
+        <a class="entry-btn" href="./index.html?view=dual">双端同屏对照版</a>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="tab-group" id="groupTabs">
+        <button type="button" class="tab-btn active" data-filter="all">全部（14）</button>
+        <button type="button" class="tab-btn" data-filter="client">会员端（5）</button>
+        <button type="button" class="tab-btn" data-filter="admin">老板端（9）</button>
+      </div>
+      <div class="tab-group">
+        <button type="button" class="tab-btn active" id="btnGridLayout">网格分组视图</button>
+        <button type="button" class="tab-btn" id="btnLongLayout">单列完整长图</button>
+      </div>
+    </div>
+
+    <!-- 可点击快速索引 -->
+    <section class="index-card" aria-label="页面与状态可点击索引">
+      <div class="index-title">
+        <span>可点击索引目录</span>
+        <span class="index-sub">点击任一项快速定位完整页面，或点卡片右上角直达全屏交互</span>
+      </div>
+      <div class="index-group-label">会员端 · 我的次卡（5 项）</div>
+      <div class="index-grid" id="indexClient"></div>
+      <div class="index-group-label">老板端 · 店务次卡管理（9 项）</div>
+      <div class="index-grid" id="indexAdmin"></div>
+    </section>
+
+    <!-- 分组 A：会员端 -->
+    <section class="group-section" id="secClient">
+      <div class="group-head">
+        <h2>一、会员端 · 全部页面与关键状态（5 项）</h2>
+        <span>一人一卡 · 仅见本人脱敏信息与个人服务记录 · 完整可滚动</span>
+      </div>
+      <div class="cards-grid" id="gridClient"></div>
+    </section>
+
+    <!-- 分组 B：老板端 -->
+    <section class="group-section" id="secAdmin">
+      <div class="group-head">
+        <h2>二、老板端 · 全部页面与关键状态（9 项）</h2>
+        <span>核销/续费二次确认 · 误扣/误续费撤销 · 个人流水隔离 · 全部流水筛选 · 角色拦截</span>
+      </div>
+      <div class="cards-grid" id="gridAdmin"></div>
+    </section>
+
+    <div class="footer-note">
+      美发工作室次卡会员系统原型 · 虚构示例数据 · 同机本地存储模拟同步（非跨设备服务端同步）<br />
+      三大可访问入口：<code>preview/client.html</code>（会员端全屏）｜<code>preview/admin.html</code>（老板端全屏）｜<code>preview/overview.html</code>（全页面总览）
+    </div>
+  </div>
+
+<script>
+(function () {
+  const CLIENT_STATES = [
+    {
+      code: "C1",
+      id: "state-c1",
+      view: "client",
+      title: "会员端 · 正常持卡首屏（余 7 次）",
+      desc: "展示炭黑旗舰次卡、7/10 次数进度条、专属数字会员码、权益说明与个人服务记录（支持展开全部）。",
+    },
+    {
+      code: "C2",
+      id: "state-c2",
+      view: "client-zoom",
+      title: "会员端 · 会员码点击放大出示态",
+      desc: "点击卡面会员码弹出放大核销浮层，清晰标明条码为原型示意、到店出示或报 8 位数字会员码核销。",
+    },
+    {
+      code: "C3",
+      id: "state-c3",
+      view: "client-low",
+      title: "会员端 · 低余次提醒态（陈舟 · 仅剩 1 次）",
+      desc: "余次 ≤ 1 时卡面高亮提示“仅剩 1 次，建议提前联系续卡”，同时完整展示历史核销记录。",
+    },
+    {
+      code: "C4",
+      id: "state-c4",
+      view: "client-zero",
+      title: "会员端 · 余次已用完态（苏念 · 0 次）",
+      desc: "余次归零提示“余次已用完，请联系主理人续卡”，不清零历史累计记录，无散客收银入口。",
+    },
+    {
+      code: "C5",
+      id: "state-c5",
+      view: "client-empty",
+      title: "会员端 · 未办卡空态",
+      desc: "未查询到绑定次卡时明确引导到店由主理人开卡（一人一卡、初始 10 次、长期有效）。",
+    },
+  ];
+
+  const ADMIN_STATES = [
+    {
+      code: "A1",
+      id: "state-a1",
+      view: "admin",
+      title: "老板端 · 默认首屏（未选中防误操作态）",
+      desc: "顶部汇总 + 新客办卡入口 + 搜索查找 + 未选中引导态 + 需续费筛选会员列表 + 低频入口，不自动默认选中首位会员。",
+    },
+    {
+      code: "A2",
+      id: "state-a2",
+      view: "admin-selected",
+      title: "老板端 · 选中会员与个人操作流水隔离",
+      desc: "点选林微后展示深色操作卡，紧跟仅属于林微的个人操作流水（倒序），支持单号查看与误扣/误续费撤销入口。",
+    },
+    {
+      code: "A3",
+      id: "state-a3",
+      view: "admin-confirm",
+      title: "老板端 · 服务核销二次确认态（-1 次）",
+      desc: "点击核销后弹出二次确认，明确展示会员信息与当前 7 → 预计 6 次，绑定版本与幂等单号防连点。",
+    },
+    {
+      code: "A4",
+      id: "state-a4",
+      view: "admin-renew",
+      title: "老板端 · 次卡续费 +10 二次确认态",
+      desc: "点击续费后弹出钴蓝确认区，明确展示姓名、会员码、脱敏手机号、当前 7 次 + 10 次 = 预计 17 次，取消不落账。",
+    },
+    {
+      code: "A5",
+      id: "state-a5",
+      view: "admin-zero",
+      title: "老板端 · 余 0 次禁扣拦截态（苏念）",
+      desc: "选中余 0 次会员时，“余 0 次 · 不可扣减”按钮置灰禁用，杜绝负数余额，同时保留“续费 +10 次”入口。",
+    },
+    {
+      code: "A6",
+      id: "state-a6",
+      view: "admin-create",
+      title: "老板端 · 新客办卡抽屉（一人一卡防重）",
+      desc: "按需展开新客办卡表单，校验 11 位手机号格式与手机号/同名防重，办卡自动生成会员码并初始 10 次。",
+    },
+    {
+      code: "A7",
+      id: "state-a7",
+      view: "admin-logs",
+      title: "老板端 · 全部操作流水与多维筛选",
+      desc: "底部独立入口按需展开，支持按会员 / 操作类型 / 日期范围 / 指定日期组合筛选，支持展开单号与撤销操作。",
+    },
+    {
+      code: "A8",
+      id: "state-a8",
+      view: "admin-private",
+      title: "老板端 · 店长私密后台与统计汇总",
+      desc: "店长专属汇总指标（持卡人数、总余次、累计核销、需续费人数）与完整名册隐私号码脱敏/明文切换。",
+    },
+    {
+      code: "A9",
+      id: "state-a9",
+      view: "admin-denied",
+      title: "老板端 · 非店长角色权限拦截态",
+      desc: "普通会员身份访问店务后台时触发严格权限拦截，拒绝展示名册与操作入口，守住角色边界。",
+    },
+  ];
+
+  function renderIndex(list, containerId) {
+    document.getElementById(containerId).innerHTML = list
+      .map(
+        (item) => `
+        <a class="idx-chip" href="#${item.id}">
+          <span class="idx-code">${item.code}</span>
+          <span>${item.title.replace(/^.+?·\s*/, "")}</span>
+        </a>`
+      )
+      .join("");
+  }
+
+  function renderCards(list, containerId, roleType) {
+    document.getElementById(containerId).innerHTML = list
+      .map(
+        (item) => `
+        <article class="state-tile" id="${item.id}">
+          <div class="tile-head">
+            <div>
+              <div class="tile-title-row">
+                <span class="tile-code ${roleType}">${item.code}</span>
+                <h3 class="tile-name">${item.title}</h3>
+              </div>
+              <p class="tile-desc">${item.desc}</p>
+            </div>
+            <a class="tile-open" href="./index.html?view=${encodeURIComponent(item.view)}">全屏交互 ↗</a>
+          </div>
+          <div class="tile-frame-wrap">
+            <iframe
+              class="tile-frame"
+              data-view="${item.view}"
+              src="./index.html?view=${encodeURIComponent(item.view)}&embed=1"
+              title="${item.title}"
+              loading="lazy"
+            ></iframe>
+          </div>
+        </article>`
+      )
+      .join("");
+  }
+
+  renderIndex(CLIENT_STATES, "indexClient");
+  renderIndex(ADMIN_STATES, "indexAdmin");
+  renderCards(CLIENT_STATES, "gridClient", "client");
+  renderCards(ADMIN_STATES, "gridAdmin", "admin");
+
+  // 自动撑开每个内嵌 iframe 的真实完整高度，确保所有页面和弹窗绝不截断
+  function fitFrameHeight(frame) {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc || !doc.documentElement) return;
+      const h = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0, 680);
+      frame.style.height = h + 4 + "px";
+    } catch (_) {}
+  }
+
+  document.querySelectorAll(".tile-frame").forEach((frame) => {
+    frame.addEventListener("load", () => {
+      fitFrameHeight(frame);
+      setTimeout(() => fitFrameHeight(frame), 180);
+    });
+  });
+
+  window.addEventListener("message", (e) => {
+    if (!e.data || e.data.type !== "HAIR_PREVIEW_HEIGHT") return;
+    const frame = document.querySelector(`.tile-frame[data-view="${e.data.view}"]`);
+    if (frame && Number(e.data.height) >= 680) {
+      frame.style.height = Number(e.data.height) + 4 + "px";
+    }
+  });
+
+  // 分组筛选
+  const secClient = document.getElementById("secClient");
+  const secAdmin = document.getElementById("secAdmin");
+  document.getElementById("groupTabs").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-filter]");
+    if (!btn) return;
+    document.querySelectorAll("#groupTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    const f = btn.dataset.filter;
+    secClient.classList.toggle("hidden", f === "admin");
+    secAdmin.classList.toggle("hidden", f === "client");
+  });
+
+  // 网格 / 单列完整长图切换
+  const btnGrid = document.getElementById("btnGridLayout");
+  const btnLong = document.getElementById("btnLongLayout");
+  btnGrid.addEventListener("click", () => {
+    document.body.classList.remove("single-col");
+    btnGrid.classList.add("active");
+    btnLong.classList.remove("active");
+  });
+  btnLong.addEventListener("click", () => {
+    document.body.classList.add("single-col");
+    btnLong.classList.add("active");
+    btnGrid.classList.remove("active");
+  });
+})();
+</script>
+</body>
+</html>
